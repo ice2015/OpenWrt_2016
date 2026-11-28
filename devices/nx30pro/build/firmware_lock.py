@@ -1217,12 +1217,15 @@ def verify_overlay(overlay_dir):
 def artifact_roles(lock):
     """Return the resolution pattern of every firmware image role.
 
-    The final prefix of an image name is `$(IMG_PREFIX)-$(1)-$(2)` and
-    IMG_PREFIX carries build time version variables, so the exact names are
-    UNRESOLVED in the lock and only the role suffix plus the profile segment
-    are known. A role is therefore resolved by the pattern
-    `*<profile_segment>-<suffix>`, which is the same wildcard the device
-    manifest records in `artifact_patterns`.
+    include/image.mk names an image `IMAGE_NAME = $(IMAGE_PREFIX)-$(1)-$(2)`
+    with `IMAGE_PREFIX := $(IMG_PREFIX)-<profile>`, where $(1) is the rootfs
+    type and $(2) the role file name. IMG_PREFIX carries build time version
+    variables, so the exact prefix is UNRESOLVED in the lock, but the profile
+    segment, the filesystem segment and the role suffix are known: a role is
+    resolved by `*<profile_segment>-*<suffix>`, the same wildcard the device
+    manifest records in `artifact_patterns`. Firmware build run 46112863430
+    proved the segment-less pattern wrong: the build compiled to `checksum`
+    and the gate then found no `*<profile>-factory.bin`.
     """
     image = lock.get("image") or {}
     naming = image.get("artifact_naming") or {}
@@ -1236,7 +1239,7 @@ def artifact_roles(lock):
             raise LockError("the lock names no %s image suffix" % role)
         roles[role] = {
             "suffix": suffix,
-            "pattern": "*%s-%s" % (profile, suffix),
+            "pattern": "*%s-*%s" % (profile, suffix),
             "rule": image.get("%s_rule" % role),
             "role": image.get("%s_role" % role),
         }

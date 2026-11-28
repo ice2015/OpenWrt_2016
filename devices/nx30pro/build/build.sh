@@ -370,6 +370,14 @@ fi
 # pattern and profile segment, never by an exact file name, because the
 # buildroot resolves the name prefix only at build time. A missing, empty,
 # ambiguous, oversized or wrongly typed image stops the build here.
+# The raw directory listing is evidence: it is what settles the exact names
+# the lock records as UNRESOLVED, and it survives a failed resolution.
+IMAGE_TARGET_DIR="$SOURCE_DIR/bin/targets/$(plan_value target.target)/$(plan_value target.subtarget)"
+if [ -d "$IMAGE_TARGET_DIR" ]; then
+	ls -1 "$IMAGE_TARGET_DIR" > "$LOGS/image-dir.txt" 2>&1 || true
+else
+	printf 'no image directory: %s\n' "$IMAGE_TARGET_DIR" > "$LOGS/image-dir.txt"
+fi
 python3 "$HELPER" artifacts --lock "$LOCK" --source-dir "$SOURCE_DIR" \
 	--out "$LOGS/artifacts.json" > "$LOGS/artifacts.stdout" ||
 	fail "the build did not produce the two inspected firmware image roles"

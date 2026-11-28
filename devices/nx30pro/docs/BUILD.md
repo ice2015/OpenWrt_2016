@@ -187,7 +187,7 @@ factory 镜像写的是 `ubi` 分区，sysupgrade 包只在已经运行本系统
 `include/image.mk` 的名字是 `$(IMG_PREFIX)-$(PROFILE)-<role>`，而 `IMG_PREFIX`
 以 `VERSION_DIST_SANITIZED` 与若干只在真实构建里才解析的版本变量开头。
 因此 `manifests/devices/nx30pro.json` 记的是通配模式
-`bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-factory.bin` 与它的 sysupgrade 孪生，
+`bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-*factory.bin` 与它的 sysupgrade 孪生（`include/image.mk` 的 `IMAGE_NAME` 在 profile 段与角色后缀之间还有一个文件系统段，固件构建 run 46112863430 用一次编译到 `checksum` 的失败证明了这一点），
 `artifacts` 门禁按角色后缀加 profile 段解析，真正的名字要等第一次构建列出该目录。
 
 ## 4. 软件包合同（与源码锁逐项一致）

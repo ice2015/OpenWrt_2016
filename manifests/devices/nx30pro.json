@@ -2,17 +2,27 @@
   "schema_version": 1,
   "id": "nx30pro",
   "display_name": "NX30 Pro",
-  "supported_distributions": ["immortalwrt-mt798x"],
+  "supported_distributions": [
+    "immortalwrt-mt798x"
+  ],
   "target": "mediatek",
   "subtarget": "mt7981",
   "profile": "h3c_nx30pro_112M",
-  "config_layers": ["devices/nx30pro/config.config"],
-  "feed_layers": ["devices/nx30pro/feeds.conf"],
-  "patch_layers": ["devices/nx30pro/patches"],
-  "overlay_layers": ["devices/nx30pro/files"],
+  "config_layers": [
+    "devices/nx30pro/config.config"
+  ],
+  "feed_layers": [
+    "devices/nx30pro/feeds.conf"
+  ],
+  "patch_layers": [
+    "devices/nx30pro/patches"
+  ],
+  "overlay_layers": [
+    "devices/nx30pro/files"
+  ],
   "artifact_patterns": [
-    "bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-factory.bin",
-    "bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-sysupgrade.bin"
+    "bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-*factory.bin",
+    "bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-*sysupgrade.bin"
   ],
   "artifact_roles": {
     "factory": {

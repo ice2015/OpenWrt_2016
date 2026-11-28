@@ -84,7 +84,7 @@
 最终文件名保持 UNRESOLVED：`include/image.mk` 的名字是
 `$(IMG_PREFIX)-$(PROFILE)-<role>`，`IMG_PREFIX` 以 `VERSION_DIST_SANITIZED` 与只在真实
 构建里解析的版本变量开头。`manifests/devices/nx30pro.json` 因此记的是通配模式
-`bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-factory.bin` 与它的 sysupgrade 孪生，
+`bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-*factory.bin` 与它的 sysupgrade 孪生（`include/image.mk` 的 `IMAGE_NAME` 在 profile 段与角色后缀之间还有一个文件系统段，固件构建 run 46112863430 用一次编译到 `checksum` 的失败证明了这一点），
 产物门禁按角色后缀加 profile 段解析，从不按精确文件名。
 
 ## 3. 分区合同（与启动链一致）

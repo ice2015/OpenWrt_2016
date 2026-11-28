@@ -119,7 +119,9 @@
       "sysupgrade_suffix": "sysupgrade.bin",
       "profile_segment": "h3c_nx30pro_112M",
       "exact_name": "UNRESOLVED",
-      "note": "The suffixes, the profile segment and the output directory are read from the ported image rules and from include/image.mk, so manifests/devices/nx30pro.json carries them as wildcard patterns. The exact prefix is not derivable offline: VERSION_DIST_SANITIZED and the optional version segments come from version and config variables that only a real build resolves. The final file names stay UNRESOLVED until the first build lists bin/targets/mediatek/mt7981."
+      "note": "include/image.mk of the pinned source: IMAGE_PREFIX := $(IMG_PREFIX)-<profile> and IMAGE_NAME = $(IMAGE_PREFIX)-<fs>-<role file>, with IMG_PREFIX := $(VERSION_DIST_SANITIZED)-$(IMG_PREFIX_VERNUM)$(IMG_PREFIX_VERCODE)$(IMG_PREFIX_EXTRA)$(BOARD)-$(SUBTARGET). The prefix is only known after a real build, so the resolver and manifests/devices/nx30pro.json use the wildcard *h3c_nx30pro_112M-*<role>.bin. Firmware build run 46112863430 compiled to the checksum step and then failed the artifact gate on the older segment-less pattern, which is the evidence for the filesystem segment.",
+      "filesystem_segment": "squashfs",
+      "name_shape": "<IMG_PREFIX>-h3c_nx30pro_112M-<fs>-<role>.bin"
     },
     "verification": "ported-source",
     "verification_note": "These rules are the ones devices/nx30pro/patches/0001-mediatek-add-nx30pro-112m-profile.patch adds to target/linux/mediatek/image/mt7981.mk of the pinned source; they were derived from the Galaxian 112M port reference. verify-image-rules compares every field above with the patched file as exact strings, so a foreign profile or an approximate limit fails. No image has been built from them."
@@ -166,11 +168,31 @@
     "source": "devices/nx30pro/uboot/uboot-source-lock.json layouts.entries[\"immortalwrt-112m\"], which is the /mtd-layout/layout@1 node of the pinned boot loader device tree",
     "unit": "bytes",
     "partitions": [
-      {"label": "BL2", "offset": 0, "size": 1048576},
-      {"label": "u-boot-env", "offset": 1048576, "size": 524288},
-      {"label": "Factory", "offset": 1572864, "size": 2097152},
-      {"label": "FIP", "offset": 3670016, "size": 2097152},
-      {"label": "ubi", "offset": 5767168, "size": 117440512}
+      {
+        "label": "BL2",
+        "offset": 0,
+        "size": 1048576
+      },
+      {
+        "label": "u-boot-env",
+        "offset": 1048576,
+        "size": 524288
+      },
+      {
+        "label": "Factory",
+        "offset": 1572864,
+        "size": 2097152
+      },
+      {
+        "label": "FIP",
+        "offset": 3670016,
+        "size": 2097152
+      },
+      {
+        "label": "ubi",
+        "offset": 5767168,
+        "size": 117440512
+      }
     ],
     "ubi_end_offset": 123207680,
     "address_space": "nmbm-logical",
@@ -186,7 +208,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_luci"],
+      "symbols": [
+        "CONFIG_PACKAGE_luci"
+      ],
       "feed": "luci",
       "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
       "provider_path": "collections/luci/Makefile",
@@ -203,14 +227,20 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-ssl-openssl=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. The 3 dependencies the lock enumerates for it are =y in the same file. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_luci-ssl-openssl"],
+      "symbols": [
+        "CONFIG_PACKAGE_luci-ssl-openssl"
+      ],
       "feed": "luci",
       "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
       "provider_path": "collections/luci-ssl-openssl/Makefile",
       "version": null,
       "version_pinned": false,
       "version_evidence": "The collection Makefile defines no PKG_VERSION.",
-      "dependencies": ["luci", "libustream-openssl", "openssl-util"],
+      "dependencies": [
+        "luci",
+        "libustream-openssl",
+        "openssl-util"
+      ],
       "enabled_by_default": false,
       "detail": "LUCI_DEPENDS:=+luci +libustream-openssl +openssl-util, read at the pinned luci commit. Both TLS providers come from the base tree."
     },
@@ -220,7 +250,10 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-i18n-base-zh-cn=y and CONFIG_LUCI_LANG_zh_Hans=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_luci-i18n-base-zh-cn", "CONFIG_LUCI_LANG_zh_Hans"],
+      "symbols": [
+        "CONFIG_PACKAGE_luci-i18n-base-zh-cn",
+        "CONFIG_LUCI_LANG_zh_Hans"
+      ],
       "feed": "luci",
       "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
       "provider_path": "modules/luci-base/po/zh_Hans",
@@ -237,7 +270,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-theme-argon=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_luci-theme-argon"],
+      "symbols": [
+        "CONFIG_PACKAGE_luci-theme-argon"
+      ],
       "feed": "luci",
       "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
       "provider_path": "themes/luci-theme-argon/Makefile",
@@ -253,7 +288,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-theme-bootstrap=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_luci-theme-bootstrap"],
+      "symbols": [
+        "CONFIG_PACKAGE_luci-theme-bootstrap"
+      ],
       "feed": "luci",
       "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
       "provider_path": "themes/luci-theme-bootstrap/Makefile",
@@ -316,7 +353,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_xray-core=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_xray-core"],
+      "symbols": [
+        "CONFIG_PACKAGE_xray-core"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/xray-core/Makefile",
@@ -333,7 +372,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_xray-plugin=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_xray-plugin"],
+      "symbols": [
+        "CONFIG_PACKAGE_xray-plugin"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/xray-plugin/Makefile",
@@ -349,7 +390,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_ddns-scripts=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_ddns-scripts"],
+      "symbols": [
+        "CONFIG_PACKAGE_ddns-scripts"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/ddns-scripts/Makefile",
@@ -366,7 +409,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-app-ddns=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_luci-app-ddns"],
+      "symbols": [
+        "CONFIG_PACKAGE_luci-app-ddns"
+      ],
       "feed": "luci",
       "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
       "provider_path": "applications/luci-app-ddns/Makefile",
@@ -382,7 +427,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_tailscale=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_tailscale"],
+      "symbols": [
+        "CONFIG_PACKAGE_tailscale"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/tailscale/Makefile",
@@ -399,7 +446,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_zerotier=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_zerotier"],
+      "symbols": [
+        "CONFIG_PACKAGE_zerotier"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/zerotier/Makefile",
@@ -416,7 +465,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-app-zerotier=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_luci-app-zerotier"],
+      "symbols": [
+        "CONFIG_PACKAGE_luci-app-zerotier"
+      ],
       "feed": "luci",
       "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
       "provider_path": "applications/luci-app-zerotier/Makefile",
@@ -432,7 +483,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_dockerd=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. The 14 dependencies the lock enumerates for it are =y in the same file. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_dockerd"],
+      "symbols": [
+        "CONFIG_PACKAGE_dockerd"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "utils/dockerd/Makefile",
@@ -464,7 +517,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_docker=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_docker"],
+      "symbols": [
+        "CONFIG_PACKAGE_docker"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "utils/docker/Makefile",
@@ -481,7 +536,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-app-docker=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_luci-app-docker"],
+      "symbols": [
+        "CONFIG_PACKAGE_luci-app-docker"
+      ],
       "feed": "luci",
       "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
       "provider_path": "applications/luci-app-docker/Makefile",
@@ -497,7 +554,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_fuse-overlayfs=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_fuse-overlayfs"],
+      "symbols": [
+        "CONFIG_PACKAGE_fuse-overlayfs"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "utils/fuse-overlayfs/Makefile",
@@ -514,7 +573,9 @@
       "gate": "hard",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_cloudflared=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_cloudflared"],
+      "symbols": [
+        "CONFIG_PACKAGE_cloudflared"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/cloudflared/Makefile",
@@ -531,7 +592,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_ddns-scripts-cloudflare=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_ddns-scripts-cloudflare"],
+      "symbols": [
+        "CONFIG_PACKAGE_ddns-scripts-cloudflare"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/ddns-scripts/Makefile",
@@ -547,7 +610,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_frpc=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_frpc"],
+      "symbols": [
+        "CONFIG_PACKAGE_frpc"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/frp/Makefile",
@@ -563,7 +628,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_dnsmasq-full=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_dnsmasq-full"],
+      "symbols": [
+        "CONFIG_PACKAGE_dnsmasq-full"
+      ],
       "feed": "base",
       "feed_revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
       "provider_path": "package/network/services/dnsmasq/Makefile",
@@ -580,7 +647,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_sqm-scripts=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_sqm-scripts"],
+      "symbols": [
+        "CONFIG_PACKAGE_sqm-scripts"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/sqm-scripts/Makefile",
@@ -596,7 +665,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_nlbwmon=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_nlbwmon"],
+      "symbols": [
+        "CONFIG_PACKAGE_nlbwmon"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/nlbwmon/Makefile",
@@ -613,7 +684,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_etherwake=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_etherwake"],
+      "symbols": [
+        "CONFIG_PACKAGE_etherwake"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/etherwake/Makefile",
@@ -629,7 +702,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_ttyd=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_ttyd"],
+      "symbols": [
+        "CONFIG_PACKAGE_ttyd"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "utils/ttyd/Makefile",
@@ -646,7 +721,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_openssh-sftp-server=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_openssh-sftp-server"],
+      "symbols": [
+        "CONFIG_PACKAGE_openssh-sftp-server"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/openssh/Makefile",
@@ -662,7 +739,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_tcpdump-mini=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_tcpdump-mini"],
+      "symbols": [
+        "CONFIG_PACKAGE_tcpdump-mini"
+      ],
       "feed": "base",
       "feed_revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
       "provider_path": "package/network/utils/tcpdump/Makefile",
@@ -679,7 +758,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_iperf3=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_iperf3"],
+      "symbols": [
+        "CONFIG_PACKAGE_iperf3"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/iperf3/Makefile",
@@ -695,7 +776,9 @@
       "gate": "optional",
       "status": "available",
       "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_mtr=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
-      "symbols": ["CONFIG_PACKAGE_mtr"],
+      "symbols": [
+        "CONFIG_PACKAGE_mtr"
+      ],
       "feed": "packages",
       "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
       "provider_path": "net/mtr/Makefile",
@@ -710,7 +793,10 @@
       "package": "wireguard",
       "gate": "optional",
       "status": "UNRESOLVED",
-      "symbols": ["CONFIG_PACKAGE_kmod-wireguard", "CONFIG_PACKAGE_wireguard-tools"],
+      "symbols": [
+        "CONFIG_PACKAGE_kmod-wireguard",
+        "CONFIG_PACKAGE_wireguard-tools"
+      ],
       "feed": null,
       "feed_revision": null,
       "provider_path": null,
@@ -738,61 +824,304 @@
     }
   ],
   "dependency_index": {
-    "coreutils": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "utils/coreutils/Makefile", "evidence": "PKG_VERSION:=8.32, PKG_RELEASE:=6; COREUTILS_APPLETS drives the per applet subpackages."},
-    "coreutils-base64": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "utils/coreutils/Makefile", "evidence": "base64 is listed in COREUTILS_APPLETS and generated by $(eval $(call GenPlugin,coreutils-$(a),$(a)))."},
-    "coreutils-nohup": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "utils/coreutils/Makefile", "evidence": "nohup is listed in COREUTILS_APPLETS and generated by the same GenPlugin rule."},
-    "curl": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "net/curl/Makefile", "evidence": "PKG_VERSION:=7.83.1, PKG_RELEASE:=20."},
-    "chinadns-ng": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "net/chinadns-ng/Makefile", "evidence": "PKG_VERSION:=2023.10.28, PKG_RELEASE:=1."},
-    "dns2socks": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "net/dns2socks/Makefile", "evidence": "PKG_VERSION:=2.1, PKG_RELEASE:=2."},
-    "dns2tcp": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "net/dns2tcp/Makefile", "evidence": "PKG_VERSION:=1.1.0, PKG_RELEASE:=$(AUTORELEASE)."},
-    "microsocks": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "net/microsocks/Makefile", "evidence": "PKG_VERSION:=1.0.3, PKG_RELEASE:=3."},
-    "tcping": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "net/tcping/Makefile", "evidence": "PKG_VERSION:=0.3, PKG_RELEASE:=$(AUTORELEASE)."},
-    "ipt2socks": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "net/ipt2socks/Makefile", "evidence": "PKG_VERSION:=1.1.3, PKG_RELEASE:=3."},
-    "unzip": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "utils/unzip/Makefile", "evidence": "PKG_VERSION:=6.0, PKG_RELEASE:=8. Provided by the packages feed, not by the base tree."},
-    "xray-core": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "net/xray-core/Makefile", "evidence": "PKG_VERSION:=1.8.3; pulled by CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray."},
-    "xray-plugin": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "net/xray-plugin/Makefile", "evidence": "PKG_VERSION:=1.8.3; pulled by CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray_Plugin."},
-    "luci-compat": {"provider": "luci", "revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34", "path": "modules/luci-compat/Makefile", "evidence": "Present in the pinned luci feed."},
-    "luci-lib-jsonc": {"provider": "luci", "revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34", "path": "libs/luci-lib-jsonc/Makefile", "evidence": "Present in the pinned luci feed."},
-    "luci": {"provider": "luci", "revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34", "path": "collections/luci/Makefile", "evidence": "LUCI_DEPENDS of luci-ssl-openssl names +luci; the collection is present at the pinned commit."},
-    "ip-full": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/network/utils/iproute2/Makefile", "evidence": "ip-full variant of iproute2 in the base tree."},
-    "ipset": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/network/utils/ipset/Makefile", "evidence": "Present in the base tree."},
-    "resolveip": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/network/utils/resolveip/Makefile", "evidence": "Present in the base tree."},
-    "iptables-mod-conntrack-extra": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/network/utils/iptables/Makefile", "evidence": "Subpackage of iptables in the base tree."},
-    "iptables-mod-iprange": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/network/utils/iptables/Makefile", "evidence": "Subpackage of iptables in the base tree."},
-    "iptables-mod-tproxy": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/network/utils/iptables/Makefile", "evidence": "Subpackage of iptables in the base tree."},
-    "iptables-mod-extra": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/network/utils/iptables/Makefile", "evidence": "Subpackage of iptables in the base tree; required by dockerd."},
-    "lua": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/utils/lua/Makefile", "evidence": "Present in the base tree."},
-    "libuci-lua": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/system/uci/Makefile", "evidence": "Lua binding subpackage of uci in the base tree."},
-    "kmod-ipt-nat": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/kernel/linux/modules/netfilter.mk", "evidence": "define KernelPackage/ipt-nat at line 444; the package name is kmod-ipt-nat."},
-    "libustream-openssl": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/libs/ustream-ssl/Makefile", "evidence": "define Package/libustream-openssl at line 29."},
-    "openssl-util": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/libs/openssl/Makefile", "evidence": "define Package/openssl-util at line 112."},
-    "btrfs-progs": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "utils/btrfs-progs/Makefile", "evidence": "Direct DEPENDS of dockerd."},
-    "ca-certificates": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/system/ca-certificates/Makefile", "evidence": "Direct DEPENDS of dockerd; provided by the base tree."},
-    "containerd": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "utils/containerd/Makefile", "evidence": "Direct DEPENDS of dockerd. utils/runc is present in the same feed."},
-    "libdevmapper": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "utils/lvm2/Makefile", "evidence": "define Package/libdevmapper at line 38 of the lvm2 Makefile; dockerd depends on it and no separate libdevmapper package exists."},
-    "libnetwork": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "utils/libnetwork/Makefile", "evidence": "Direct DEPENDS of dockerd."},
-    "tini": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "utils/tini/Makefile", "evidence": "Direct DEPENDS of dockerd."},
-    "libseccomp": {"provider": "packages", "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309", "path": "libs/libseccomp/Makefile", "evidence": "Conditional DEPENDS of dockerd behind KERNEL_SECCOMP."},
-    "kmod-br-netfilter": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/kernel/linux/modules/netfilter.mk", "evidence": "define KernelPackage/br-netfilter."},
-    "kmod-ikconfig": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/kernel/linux/modules/other.mk", "evidence": "define KernelPackage/ikconfig."},
-    "kmod-nf-conntrack-netlink": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/kernel/linux/modules/netfilter.mk", "evidence": "define KernelPackage/nf-conntrack-netlink."},
-    "kmod-nf-ipvs": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/kernel/linux/modules/netfilter.mk", "evidence": "define KernelPackage/nf-ipvs."},
-    "kmod-nf-nat": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/kernel/linux/modules/netfilter.mk", "evidence": "define KernelPackage/nf-nat."},
-    "kmod-veth": {"provider": "base", "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6", "path": "package/kernel/linux/modules/netsupport.mk", "evidence": "define KernelPackage/veth."}
+    "coreutils": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "utils/coreutils/Makefile",
+      "evidence": "PKG_VERSION:=8.32, PKG_RELEASE:=6; COREUTILS_APPLETS drives the per applet subpackages."
+    },
+    "coreutils-base64": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "utils/coreutils/Makefile",
+      "evidence": "base64 is listed in COREUTILS_APPLETS and generated by $(eval $(call GenPlugin,coreutils-$(a),$(a)))."
+    },
+    "coreutils-nohup": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "utils/coreutils/Makefile",
+      "evidence": "nohup is listed in COREUTILS_APPLETS and generated by the same GenPlugin rule."
+    },
+    "curl": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "net/curl/Makefile",
+      "evidence": "PKG_VERSION:=7.83.1, PKG_RELEASE:=20."
+    },
+    "chinadns-ng": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "net/chinadns-ng/Makefile",
+      "evidence": "PKG_VERSION:=2023.10.28, PKG_RELEASE:=1."
+    },
+    "dns2socks": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "net/dns2socks/Makefile",
+      "evidence": "PKG_VERSION:=2.1, PKG_RELEASE:=2."
+    },
+    "dns2tcp": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "net/dns2tcp/Makefile",
+      "evidence": "PKG_VERSION:=1.1.0, PKG_RELEASE:=$(AUTORELEASE)."
+    },
+    "microsocks": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "net/microsocks/Makefile",
+      "evidence": "PKG_VERSION:=1.0.3, PKG_RELEASE:=3."
+    },
+    "tcping": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "net/tcping/Makefile",
+      "evidence": "PKG_VERSION:=0.3, PKG_RELEASE:=$(AUTORELEASE)."
+    },
+    "ipt2socks": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "net/ipt2socks/Makefile",
+      "evidence": "PKG_VERSION:=1.1.3, PKG_RELEASE:=3."
+    },
+    "unzip": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "utils/unzip/Makefile",
+      "evidence": "PKG_VERSION:=6.0, PKG_RELEASE:=8. Provided by the packages feed, not by the base tree."
+    },
+    "xray-core": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "net/xray-core/Makefile",
+      "evidence": "PKG_VERSION:=1.8.3; pulled by CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray."
+    },
+    "xray-plugin": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "net/xray-plugin/Makefile",
+      "evidence": "PKG_VERSION:=1.8.3; pulled by CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray_Plugin."
+    },
+    "luci-compat": {
+      "provider": "luci",
+      "revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "path": "modules/luci-compat/Makefile",
+      "evidence": "Present in the pinned luci feed."
+    },
+    "luci-lib-jsonc": {
+      "provider": "luci",
+      "revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "path": "libs/luci-lib-jsonc/Makefile",
+      "evidence": "Present in the pinned luci feed."
+    },
+    "luci": {
+      "provider": "luci",
+      "revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "path": "collections/luci/Makefile",
+      "evidence": "LUCI_DEPENDS of luci-ssl-openssl names +luci; the collection is present at the pinned commit."
+    },
+    "ip-full": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/network/utils/iproute2/Makefile",
+      "evidence": "ip-full variant of iproute2 in the base tree."
+    },
+    "ipset": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/network/utils/ipset/Makefile",
+      "evidence": "Present in the base tree."
+    },
+    "resolveip": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/network/utils/resolveip/Makefile",
+      "evidence": "Present in the base tree."
+    },
+    "iptables-mod-conntrack-extra": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/network/utils/iptables/Makefile",
+      "evidence": "Subpackage of iptables in the base tree."
+    },
+    "iptables-mod-iprange": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/network/utils/iptables/Makefile",
+      "evidence": "Subpackage of iptables in the base tree."
+    },
+    "iptables-mod-tproxy": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/network/utils/iptables/Makefile",
+      "evidence": "Subpackage of iptables in the base tree."
+    },
+    "iptables-mod-extra": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/network/utils/iptables/Makefile",
+      "evidence": "Subpackage of iptables in the base tree; required by dockerd."
+    },
+    "lua": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/utils/lua/Makefile",
+      "evidence": "Present in the base tree."
+    },
+    "libuci-lua": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/system/uci/Makefile",
+      "evidence": "Lua binding subpackage of uci in the base tree."
+    },
+    "kmod-ipt-nat": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/kernel/linux/modules/netfilter.mk",
+      "evidence": "define KernelPackage/ipt-nat at line 444; the package name is kmod-ipt-nat."
+    },
+    "libustream-openssl": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/libs/ustream-ssl/Makefile",
+      "evidence": "define Package/libustream-openssl at line 29."
+    },
+    "openssl-util": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/libs/openssl/Makefile",
+      "evidence": "define Package/openssl-util at line 112."
+    },
+    "btrfs-progs": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "utils/btrfs-progs/Makefile",
+      "evidence": "Direct DEPENDS of dockerd."
+    },
+    "ca-certificates": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/system/ca-certificates/Makefile",
+      "evidence": "Direct DEPENDS of dockerd; provided by the base tree."
+    },
+    "containerd": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "utils/containerd/Makefile",
+      "evidence": "Direct DEPENDS of dockerd. utils/runc is present in the same feed."
+    },
+    "libdevmapper": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "utils/lvm2/Makefile",
+      "evidence": "define Package/libdevmapper at line 38 of the lvm2 Makefile; dockerd depends on it and no separate libdevmapper package exists."
+    },
+    "libnetwork": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "utils/libnetwork/Makefile",
+      "evidence": "Direct DEPENDS of dockerd."
+    },
+    "tini": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "utils/tini/Makefile",
+      "evidence": "Direct DEPENDS of dockerd."
+    },
+    "libseccomp": {
+      "provider": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "path": "libs/libseccomp/Makefile",
+      "evidence": "Conditional DEPENDS of dockerd behind KERNEL_SECCOMP."
+    },
+    "kmod-br-netfilter": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/kernel/linux/modules/netfilter.mk",
+      "evidence": "define KernelPackage/br-netfilter."
+    },
+    "kmod-ikconfig": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/kernel/linux/modules/other.mk",
+      "evidence": "define KernelPackage/ikconfig."
+    },
+    "kmod-nf-conntrack-netlink": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/kernel/linux/modules/netfilter.mk",
+      "evidence": "define KernelPackage/nf-conntrack-netlink."
+    },
+    "kmod-nf-ipvs": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/kernel/linux/modules/netfilter.mk",
+      "evidence": "define KernelPackage/nf-ipvs."
+    },
+    "kmod-nf-nat": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/kernel/linux/modules/netfilter.mk",
+      "evidence": "define KernelPackage/nf-nat."
+    },
+    "kmod-veth": {
+      "provider": "base",
+      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "path": "package/kernel/linux/modules/netsupport.mk",
+      "evidence": "define KernelPackage/veth."
+    }
   },
   "excluded_packages": [
-    {"package": "luci-app-homeproxy", "reason": "Not required by the approved design and not present in the pinned luci feed. PassWall 4.68 stays the only transparent proxy manager."},
-    {"package": "sing-box", "reason": "Not required by the approved design and not present in the pinned packages feed. Recorded as unavailable instead of being substituted for the Xray backend."},
-    {"package": "luci-app-sing-box", "reason": "Not present in the pinned luci feed and not required by the approved design."},
-    {"package": "luci-app-openclash", "reason": "Present in the pinned luci feed, so it has to be excluded explicitly: PassWall stays the only transparent proxy manager."},
-    {"package": "luci-app-passwall2", "reason": "Not present in the pinned luci feed; the design requires PassWall 4.68, not its successor."},
-    {"package": "luci-app-adguardhome", "reason": "Not present in the pinned luci feed and not required by the approved design."},
-    {"package": "luci-app-wireguard", "reason": "Present in the pinned luci feed at applications/luci-app-wireguard with LUCI_DEPENDS:=+wireguard-tools +kmod-wireguard +luci-proto-wireguard, so selecting it would pull the two WireGuard symbols back in. The WireGuard server stays UNRESOLVED on this Linux 5.4 base, and a LuCI page for a module that may not build is worse than no page."},
-    {"package": "tcpdump", "replaced_by": "CONFIG_PACKAGE_tcpdump-mini", "reason": "The full variant installs the same /usr/bin/tcpdump as tcpdump-mini and clashes in the rootfs (check_data_file_clashes, Error 255). Only tcpdump-mini is selected, and the final configuration has to keep it: losing the replacement while the full variant stays excluded would leave the image without packet capture."},
-    {"package": "dnsmasq", "replaced_by": "CONFIG_PACKAGE_dnsmasq-full", "reason": "define Package/dnsmasq-full sets PROVIDES:=dnsmasq and its install rule copies the same /usr/sbin/dnsmasq as define Package/dnsmasq, so both variants cannot be installed together. dnsmasq-full is the selected variant and the final configuration has to keep it enabled, otherwise the image would have no DNS/DHCP server at all."},
-    {"package": "luci-app-dockerman", "reason": "A second container manager next to luci-app-docker. luci-app-docker is the management entry of this base."},
-    {"package": "ruby", "reason": "Pulls the Rust toolchain and pushes the build past the runner limit. No requirement needs it."},
-    {"package": "libruby", "reason": "Pulls the Rust toolchain and pushes the build past the runner limit. No requirement needs it."}
+    {
+      "package": "luci-app-homeproxy",
+      "reason": "Not required by the approved design and not present in the pinned luci feed. PassWall 4.68 stays the only transparent proxy manager."
+    },
+    {
+      "package": "sing-box",
+      "reason": "Not required by the approved design and not present in the pinned packages feed. Recorded as unavailable instead of being substituted for the Xray backend."
+    },
+    {
+      "package": "luci-app-sing-box",
+      "reason": "Not present in the pinned luci feed and not required by the approved design."
+    },
+    {
+      "package": "luci-app-openclash",
+      "reason": "Present in the pinned luci feed, so it has to be excluded explicitly: PassWall stays the only transparent proxy manager."
+    },
+    {
+      "package": "luci-app-passwall2",
+      "reason": "Not present in the pinned luci feed; the design requires PassWall 4.68, not its successor."
+    },
+    {
+      "package": "luci-app-adguardhome",
+      "reason": "Not present in the pinned luci feed and not required by the approved design."
+    },
+    {
+      "package": "luci-app-wireguard",
+      "reason": "Present in the pinned luci feed at applications/luci-app-wireguard with LUCI_DEPENDS:=+wireguard-tools +kmod-wireguard +luci-proto-wireguard, so selecting it would pull the two WireGuard symbols back in. The WireGuard server stays UNRESOLVED on this Linux 5.4 base, and a LuCI page for a module that may not build is worse than no page."
+    },
+    {
+      "package": "tcpdump",
+      "replaced_by": "CONFIG_PACKAGE_tcpdump-mini",
+      "reason": "The full variant installs the same /usr/bin/tcpdump as tcpdump-mini and clashes in the rootfs (check_data_file_clashes, Error 255). Only tcpdump-mini is selected, and the final configuration has to keep it: losing the replacement while the full variant stays excluded would leave the image without packet capture."
+    },
+    {
+      "package": "dnsmasq",
+      "replaced_by": "CONFIG_PACKAGE_dnsmasq-full",
+      "reason": "define Package/dnsmasq-full sets PROVIDES:=dnsmasq and its install rule copies the same /usr/sbin/dnsmasq as define Package/dnsmasq, so both variants cannot be installed together. dnsmasq-full is the selected variant and the final configuration has to keep it enabled, otherwise the image would have no DNS/DHCP server at all."
+    },
+    {
+      "package": "luci-app-dockerman",
+      "reason": "A second container manager next to luci-app-docker. luci-app-docker is the management entry of this base."
+    },
+    {
+      "package": "ruby",
+      "reason": "Pulls the Rust toolchain and pushes the build past the runner limit. No requirement needs it."
+    },
+    {
+      "package": "libruby",
+      "reason": "Pulls the Rust toolchain and pushes the build past the runner limit. No requirement needs it."
+    }
   ],
   "system_dependencies": [
     {

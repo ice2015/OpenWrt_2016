@@ -304,9 +304,16 @@ PY
 # Image names of the stub build. The real prefix is resolved by the buildroot
 # at build time and stays UNRESOLVED in the lock, which is exactly why the
 # orchestration resolves both roles by pattern and never by an exact name.
-FACTORY_NAME = "immortalwrt-21.02-r0-mediatek-mt7981-h3c_nx30pro_112M-factory.bin"
+# include/image.mk of the pinned source: IMAGE_NAME = $(IMAGE_PREFIX)-$(1)-$(2)
+# where $(1) is the rootfs type, so the filesystem segment sits between the
+# profile segment and the role suffix. Firmware build run 46112863430 proved the
+# old segment-less pattern wrong: the build reached `checksum` and the resolver
+# then found no `*h3c_nx30pro_112M-factory.bin`.
+FACTORY_NAME = (
+    "immortalwrt-21.02-r0-mediatek-mt7981-h3c_nx30pro_112M-squashfs-factory.bin"
+)
 SYSUPGRADE_NAME = (
-    "immortalwrt-21.02-r0-mediatek-mt7981-h3c_nx30pro_112M-sysupgrade.bin"
+    "immortalwrt-21.02-r0-mediatek-mt7981-h3c_nx30pro_112M-squashfs-sysupgrade.bin"
 )
 IPK_PATH = "bin/packages/aarch64_cortex-a53/base/luci_2.0-1_all.ipk"
 
@@ -2073,6 +2080,57 @@ class Nx30ProFirmwareDefconfigProbeTests(unittest.TestCase):
             )
         self.assertEqual(BUILD_NOT_READY, result.returncode)
         self.assertIn("unproven", result.stderr)
+
+
+class Nx30ProFirmwareImageNameShapeTests(unittest.TestCase):
+    """The role pattern has to survive the filesystem segment of image.mk.
+
+    Run 46112863430 compiled the whole firmware and then failed at the artifact
+    gate, because the resolver looked for `*<profile>-factory.bin` while
+    include/image.mk names images `<prefix>-<profile>-<fs>-factory.bin`.
+    """
+
+    def setUp(self):
+        self.helper = load_helper()
+        self.lock = json.loads(LOCK.read_text(encoding="utf-8"))
+
+    def roles(self, names):
+        with tempfile.TemporaryDirectory() as tmp:
+            image_dir = Path(tmp)
+            for name, builder in names:
+                if name.endswith("factory.bin"):
+                    factory_image(image_dir / name)
+                else:
+                    sysupgrade_image(image_dir / name)
+            return {
+                item["role"]: item
+                for item in self.helper.resolve_artifacts(self.lock, image_dir)
+            }
+
+    def test_the_image_mk_name_shape_resolves_to_its_role(self):
+        found = self.roles(
+            [
+                ("immortalwrt-mediatek-mt7981-h3c_nx30pro_112M-squashfs-factory.bin", None),
+                ("immortalwrt-mediatek-mt7981-h3c_nx30pro_112M-squashfs-sysupgrade.bin", None),
+            ]
+        )
+        self.assertEqual({"factory", "sysupgrade"}, set(found))
+
+    def test_a_versioned_prefix_still_resolves(self):
+        found = self.roles(
+            [
+                ("immortalwrt-21.02.7-mediatek-mt7981-h3c_nx30pro_112M-squashfs-factory.bin", None),
+                ("immortalwrt-21.02.7-mediatek-mt7981-h3c_nx30pro_112M-squashfs-sysupgrade.bin", None),
+            ]
+        )
+        self.assertEqual({"factory", "sysupgrade"}, set(found))
+
+    def test_the_roles_still_cannot_be_swapped(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            image_dir = Path(tmp)
+            factory_image(image_dir / FACTORY_NAME)
+            with self.assertRaises(Exception):
+                self.helper.resolve_artifacts(self.lock, image_dir)
 
 
 class Nx30ProFirmwareSymbollessEntryTests(unittest.TestCase):

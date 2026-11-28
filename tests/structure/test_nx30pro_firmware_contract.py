@@ -1312,13 +1312,17 @@ class Nx30ProFirmwareDevicePortTests(unittest.TestCase):
         self.assertNotEqual(roles["factory"]["purpose"], roles["sysupgrade"]["purpose"])
         patterns = manifest["artifact_patterns"]
         self.assertEqual(2, len(patterns))
-        factory = [item for item in patterns if item.endswith("-factory.bin")]
-        sysupgrade = [item for item in patterns if item.endswith("-sysupgrade.bin")]
+        factory = [item for item in patterns if re.search(r"-\*?factory\.bin$", item)]
+        sysupgrade = [
+            item for item in patterns if re.search(r"-\*?sysupgrade\.bin$", item)
+        ]
         self.assertEqual(1, len(factory))
         self.assertEqual(1, len(sysupgrade))
         for pattern in patterns:
             self.assertIn("bin/targets/mediatek/mt7981/", pattern)
-            self.assertIn("h3c_nx30pro_112M", pattern)
+            # The filesystem segment of include/image.mk sits between the
+            # profile segment and the role suffix, so it is a wildcard too.
+            self.assertIn("h3c_nx30pro_112M-*", pattern)
         # The exact file name prefix depends on build time version variables,
         # so the pattern keeps a wildcard and the lock records why.
         self.assertTrue(factory[0].startswith("bin/targets/mediatek/mt7981/*"))
