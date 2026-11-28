@@ -10,6 +10,18 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-27-nx30pro-firmware-uboot-redesign.md`
 
+> **Execution status (2026-11-28, phase two):** Tasks 1–7 are implemented and committed
+> (`a145077`, `8764f25`, `66647f8`, `ce8c36e`, `998097f`, `dc12477`, `1bb73c3`), plus the
+> fixes the authorized Actions runs exposed (`b6aed71`, `8bb7d73`, `5a71b12`, `41d29c8`,
+> `8e0ebf1`, `82a7662`, `c8b7568`, `01140b6`, `bfb6b04`, `f66c442`).
+> Task 8 Step 2 is DONE and passed: authorized probe run `46108752994` proved all 18 hard
+> gates and all 11 optional tools survive a real `make defconfig`; Step 3 is DONE (the lock
+> is promoted to `source-locked-defconfig-proven` and `manifests/sources.json` carries the
+> locked revision). Step 4 onward: the full candidate build was dispatched as run
+> `46112863430`; its result, artifact hashes and the remaining device-test gaps have to be
+> recorded in `devices/nx30pro/docs/TEST-REPORT.md`. Nothing was flashed and no device was
+> touched; no Release was published and nothing was merged.
+
 ## Global Constraints
 
 - Source selection starts from a fresh `hanwckf/immortalwrt-mt798x` commit; the old Galaxian commit is reference evidence only.
@@ -46,31 +58,31 @@
 - Consumes: approved design and U-Boot plan Task 2 layout contract.
 - Produces: `source-lock.json` source/feed/package schema; `firmware_lock.py check --lock PATH`; corrected `Command_fix.md` as the human-readable requirement source.
 
-- [ ] **Step 1: Add a failing requirement-synchronization test**
+- [x] **Step 1: Add a failing requirement-synchronization test**
 
   Assert `Command_fix.md` contains PassWall 4.68 + Xray, Docker, cloudflared, Yuzhii U-Boot, the restricted two-layout Web selector, manual-only Actions, and the no-automatic-flash boundary. Assert it does not require HomeProxy/sing-box or exclude Docker.
 
-- [ ] **Step 2: Add failing source/feed lock tests**
+- [x] **Step 2: Add failing source/feed lock tests**
 
   Assert the source repository is `https://github.com/hanwckf/immortalwrt-mt798x`, revision is a 40-character commit, branch is informational only, kernel is 5.4, and every feed has repository plus full commit. Reject the old Galaxian repository/commit as the active source.
 
-- [ ] **Step 3: Add package-closure contract tests**
+- [x] **Step 3: Add package-closure contract tests**
 
   Require every hard-gate package to name exact symbols, source feed, feed commit, expected version where pinned, and status `available`. A helper fixture where a package exists but a dependency is absent must fail `check`.
 
-- [ ] **Step 4: Run focused tests and confirm failure**
+- [x] **Step 4: Run focused tests and confirm failure**
 
   Run: `python -m unittest tests.structure.test_nx30pro_firmware_contract tests.scripts.test_nx30pro_firmware_build -v`
 
-- [ ] **Step 5: Investigate and record the candidate set**
+- [x] **Step 5: Investigate and record the candidate set**
 
   Select a hanwckf commit and feed commits from the same 21.02 API generation. Use upstream files and feed dependency metadata as evidence; do not mark the lock build-ready until a disposable Linux/Actions `defconfig` probe is separately authorized and confirms every hard gate.
 
-- [ ] **Step 6: Implement the new lock checks**
+- [x] **Step 6: Implement the new lock checks**
 
   An incomplete candidate remains `UNRESOLVED`; `check` returns the established build-not-ready status and prevents source download/build. Keep `manifests/sources.json` equal to the accepted source lock only after the candidate is proven.
 
-- [ ] **Step 7: Run focused tests and commit**
+- [x] **Step 7: Run focused tests and commit**
 
   ```bash
   git add devices/nx30pro/docs/Command_fix.md devices/nx30pro/source-lock.json manifests/sources.json devices/nx30pro/feeds.conf devices/nx30pro/build/firmware_lock.py tests/structure/test_nx30pro_firmware_contract.py tests/scripts/test_nx30pro_firmware_build.py
@@ -92,27 +104,27 @@
 - Consumes: Task 1 pinned source and U-Boot plan `layouts.immortalwrt-112m`.
 - Produces: one NX30PRO 112M profile, DTS, factory rule, sysupgrade rule, and manifest artifact patterns; `verify-device-tree` and `verify-image-rules` commands.
 
-- [ ] **Step 1: Add failing partition/profile tests**
+- [x] **Step 1: Add failing partition/profile tests**
 
   Assert exact BL2/environment/Factory/FIP/112M UBI offsets and sizes, NMBM binding, unique NX30PRO profile, explicit image limit, and distinct factory/sysupgrade roles. Reject a copied profile for another device and reject the stock 64M table as the 112M profile.
 
-- [ ] **Step 2: Add MAC/calibration safety tests**
+- [x] **Step 2: Add MAC/calibration safety tests**
 
   Require a documented WAN MAC source that works after `pdt_data_1` is absent, preserves the Factory partition, and never embeds a device MAC. Keep unknown real values `UNRESOLVED`.
 
-- [ ] **Step 3: Run focused tests and confirm failure**
+- [x] **Step 3: Run focused tests and confirm failure**
 
   Run: `python -m unittest tests.structure.test_nx30pro_firmware_contract tests.scripts.test_nx30pro_firmware_build -v`
 
-- [ ] **Step 4: Create the minimal device port**
+- [x] **Step 4: Create the minimal device port**
 
   Derive only NX30PRO DTS/profile changes from the Galaxian reference and rebase them onto Task 1's commit. Update the existing MAC patch against that exact source; renumber patches so ordering is deterministic.
 
-- [ ] **Step 5: Implement source-level verifiers**
+- [x] **Step 5: Implement source-level verifiers**
 
   `verify-device-tree` and `verify-image-rules` read the patched source tree and compare it with the lock; no regex may accept another profile or an approximate partition size.
 
-- [ ] **Step 6: Run tests and commit**
+- [x] **Step 6: Run tests and commit**
 
   ```bash
   git add devices/nx30pro/patches manifests/devices/nx30pro.json devices/nx30pro/source-lock.json devices/nx30pro/build/firmware_lock.py tests/structure/test_nx30pro_firmware_contract.py tests/scripts/test_nx30pro_firmware_build.py
@@ -133,27 +145,27 @@
 - Consumes: Task 1 package contract and Task 2 profile.
 - Produces: `firmware_lock.py verify-config --lock PATH --config PATH`; final config evidence separating hard gates, optional status, and exclusions.
 
-- [ ] **Step 1: Add failing hard-gate tests**
+- [x] **Step 1: Add failing hard-gate tests**
 
   Require LuCI/HTTPS/Chinese/Argon/Bootstrap, exact PassWall 4.68 contract plus Xray Core/Plugin, DDNS, Tailscale, ZeroTier, Docker, and cloudflared after `defconfig`. Test each missing symbol independently and assert a nonzero result naming the requirement.
 
-- [ ] **Step 2: Add merge and dependency regression tests**
+- [x] **Step 2: Add merge and dependency regression tests**
 
   Cover hyphenated symbols, explicit `is not set` overrides, package-present/dependency-missing fixtures, and the old failure where PassWall/DDNS/ZeroTier/Docker/Argon disappear together.
 
-- [ ] **Step 3: Add optional/exclusion tests**
+- [x] **Step 3: Add optional/exclusion tests**
 
   Record Cloudflare DDNS, FRPC, dnsmasq-full, SQM, NLBWMon, WOL, TTYD, SFTP, tcpdump, iperf3, and MTR as present/partial/unavailable with evidence. Explicitly exclude HomeProxy, sing-box, OpenClash, PassWall2, and AdGuard Home; keep WireGuard `UNRESOLVED` unless proven.
 
-- [ ] **Step 4: Run focused tests and confirm failure**
+- [x] **Step 4: Run focused tests and confirm failure**
 
   Run: `python -m unittest tests.structure.test_nx30pro_firmware_contract tests.scripts.test_nx30pro_firmware_build -v`
 
-- [ ] **Step 5: Implement the device config and verifier**
+- [x] **Step 5: Implement the device config and verifier**
 
   Merge only common → distribution → NX30PRO device layers in order, then run feeds installation and real `make defconfig`. Verify the resulting `.config`; never validate only the seed. Fail before compilation when a hard gate is absent.
 
-- [ ] **Step 6: Run tests and commit**
+- [x] **Step 6: Run tests and commit**
 
   ```bash
   git add devices/nx30pro/config.config devices/nx30pro/source-lock.json devices/nx30pro/build/configure.sh devices/nx30pro/build/firmware_lock.py tests/structure/test_nx30pro_firmware_contract.py tests/scripts/test_nx30pro_firmware_build.py
@@ -171,19 +183,19 @@
 - Consumes: Task 3 included services.
 - Produces: first-boot defaults that disable every nonessential included service and contain no secret/deployment data.
 
-- [ ] **Step 1: Add failing overlay tests**
+- [x] **Step 1: Add failing overlay tests**
 
   Require disabled defaults for PassWall, DDNS, Tailscale, ZeroTier, Docker, cloudflared, and every optional service actually selected. Reject tunnel tokens, domains, Wi-Fi credentials, passwords, private keys, public IPs, and device MAC values.
 
-- [ ] **Step 2: Run the focused test and confirm failure**
+- [x] **Step 2: Run the focused test and confirm failure**
 
   Run: `python -m unittest tests.structure.test_nx30pro_firmware_contract -v`
 
-- [ ] **Step 3: Implement idempotent first-boot defaults**
+- [x] **Step 3: Implement idempotent first-boot defaults**
 
   Guard absent packages, commit only changed UCI packages, and remove the defaults script only after successful application. Provide comments/placeholders rather than secrets for cloudflared and DDNS deployment.
 
-- [ ] **Step 4: Run tests and commit**
+- [x] **Step 4: Run tests and commit**
 
   ```bash
   git add devices/nx30pro/files tests/structure/test_nx30pro_firmware_contract.py
@@ -202,23 +214,23 @@
 - Consumes: Tasks 1–4 source, feed, partition, package, and overlay contracts.
 - Produces: `build.sh --lock FILE --source-dir DIR --feed-dir DIR --artifact-dir DIR [--check-only]`; artifact tree with images, final config, package manifest, feed lock, hashes, logs, and report.
 
-- [ ] **Step 1: Add failing pre-build tests**
+- [x] **Step 1: Add failing pre-build tests**
 
   Cover revision mismatch, dirty source, feed mismatch, patch failure, partition mismatch, missing hard gate, secret-bearing overlay, and `--check-only` performing no download or build.
 
-- [ ] **Step 2: Add failing artifact tests**
+- [x] **Step 2: Add failing artifact tests**
 
   Reject absent/empty/duplicate/oversized factory or sysupgrade artifacts, swapped image roles, missing metadata, and an evidence bundle lacking final `.config`, feed commits, package list, SHA256, or build logs.
 
-- [ ] **Step 3: Run focused tests and confirm failure**
+- [x] **Step 3: Run focused tests and confirm failure**
 
   Run: `python -m unittest tests.scripts.test_nx30pro_firmware_build -v`
 
-- [ ] **Step 4: Implement the build stages**
+- [x] **Step 4: Implement the build stages**
 
   Separate source checkout, patch/config preflight, download, compile, image inspection, and evidence packaging. Preserve logs when any stage fails. Do not let artifact packaging claim success when only configuration succeeded.
 
-- [ ] **Step 5: Run tests and commit**
+- [x] **Step 5: Run tests and commit**
 
   ```bash
   git add devices/nx30pro/build tests/scripts/test_nx30pro_firmware_build.py
@@ -235,23 +247,23 @@
 - Consumes: Task 5 CLI and artifact layout.
 - Produces: manual-only `NX30 Pro 112M firmware candidate` workflow.
 
-- [ ] **Step 1: Add failing workflow tests**
+- [x] **Step 1: Add failing workflow tests**
 
   Assert only `workflow_dispatch`, pinned action SHAs, sufficient disk cleanup, source/tool dependencies, repository tests before build, exact Task 5 CLI, success-only candidate upload, and `always()` diagnostics upload.
 
-- [ ] **Step 2: Assert forbidden behavior**
+- [x] **Step 2: Assert forbidden behavior**
 
   Reject push/PR/schedule triggers, flash/NAND commands, moving source/feed branches, generated-directory edits, and references to other device build scripts.
 
-- [ ] **Step 3: Run tests and confirm failure**
+- [x] **Step 3: Run tests and confirm failure**
 
   Run: `python -m unittest tests.workflows.test_workflows -v`
 
-- [ ] **Step 4: Rewrite workflow and run tests**
+- [x] **Step 4: Rewrite workflow and run tests**
 
   Do not trigger it. Static YAML and contract tests are the only verification in this task.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
   ```bash
   git add .github/workflows/build-nx30pro.yml tests/workflows/test_workflows.py
@@ -274,19 +286,19 @@
 - Consumes: Tasks 1–6 facts and U-Boot plan outputs.
 - Produces: operator documents with explicit candidate/Action/device validation states.
 
-- [ ] **Step 1: Add failing documentation tests**
+- [x] **Step 1: Add failing documentation tests**
 
   Require source/feed commits, exact package status table, two layouts, image roles, backup-first boundary, U-Boot pairing, default-disabled services, authorization gates, and `UNRESOLVED` hardware facts. Reject hard-coded credentials and claims of successful Actions or hardware validation without run/device evidence.
 
-- [ ] **Step 2: Run tests and confirm failure**
+- [x] **Step 2: Run tests and confirm failure**
 
   Run: `python -m unittest tests.structure.test_nx30pro_firmware_contract -v`
 
-- [ ] **Step 3: Write the documents**
+- [x] **Step 3: Write the documents**
 
   `FLASH.md` and `RECOVERY.md` describe targets and prerequisites but contain no unverified raw offsets or executable destructive commands. `TEST-REPORT.md` begins with static/preflight evidence only.
 
-- [ ] **Step 4: Run complete static verification**
+- [x] **Step 4: Run complete static verification**
 
   Run: `bash scripts/validate.sh`
 
@@ -294,7 +306,7 @@
 
   Expected: PASS. These commands do not compile firmware and do not trigger Actions.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
   ```bash
   git add devices/nx30pro/docs devices/nx30pro/README.md tests/structure/test_nx30pro_firmware_contract.py
@@ -312,15 +324,15 @@
 - Consumes: explicit user authorization, completed Tasks 1–7, and `gh` CLI.
 - Produces: build-ready source/feed lock, Action run evidence, artifact hashes, final package/config proof, and remaining device-test gaps.
 
-- [ ] **Step 1: Stop unless the user explicitly authorizes a probe or Action run**
+- [x] **Step 1: Stop unless the user explicitly authorizes a probe or Action run**
 
   Expected without authorization: no command is run; unresolved source/feed candidates remain build-blocked and this task stays unchecked.
 
-- [ ] **Step 2: Run the smallest authorized Linux/Action defconfig probe**
+- [x] **Step 2: Run the smallest authorized Linux/Action defconfig probe**
 
   Prove every hard-gate package survives real `make defconfig`. If any fails, reject the candidate and return to Task 1 instead of weakening the contract.
 
-- [ ] **Step 3: Finalize locks only from successful probe evidence**
+- [x] **Step 3: Finalize locks only from successful probe evidence**
 
   Record exact source/feed commits and package versions; run all static tests again.
 
