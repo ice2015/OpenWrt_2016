@@ -51,7 +51,7 @@
 | 设备树 | `mt7981-h3c-nx30pro-112M.dts` | `target/linux/mediatek/files-5.4/arch/arm64/boot/dts/mediatek/` |
 | 支持的设备串 | `h3c,nx30pro`（沿用原厂 profile） | 移植的 profile 定义 |
 | 内核 | Linux 5.4 | `target/linux/mediatek/Makefile` |
-| 镜像上限 | `IMAGE_SIZE := 110592k`（108 MiB） | 移植的 profile 定义 |
+| 镜像上限 | `IMAGE_SIZE := 114688k`（112 MiB） | 移植的 profile 定义 |
 | 块大小 / 页大小 | `BLOCKSIZE := 128k` / `PAGESIZE := 2048` | 同上 |
 | UBI 参数 | `UBINIZE_OPTS := -E 5`、`KERNEL_IN_UBI := 1` | 同上 |
 | 输出目录 | `bin/targets/mediatek/mt7981` | `include/image.mk` 的 `BIN_DIR` |
@@ -72,7 +72,7 @@
 ### 2.1 两个镜像角色
 
 - factory 角色，规则 `append-ubi | check-size $$(IMAGE_SIZE)`：112 MiB `ubi` 分区的
-  原始 UBI 镜像，超过 `IMAGE_SIZE := 110592k` 时 `check-size` 拒绝构建。
+  原始 UBI 镜像，超过 `IMAGE_SIZE := 114688k` 时 `check-size` 拒绝构建。
 - sysupgrade 角色，规则 `sysupgrade-tar | append-metadata`：带元数据的 sysupgrade tar 包，
   供 LuCI 升级页与 `sysupgrade` 命令使用。
 

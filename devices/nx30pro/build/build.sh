@@ -366,6 +366,14 @@ else
 	fail "the firmware build failed, the first stable error is in $BUILD_LOG"
 fi
 
+IMAGE_LOG="$LOGS/image-install.log"
+if ( cd "$SOURCE_DIR" && make target/linux/install V=s ) > "$IMAGE_LOG" 2>&1; then
+	tail -20 "$IMAGE_LOG"
+else
+	tail -60 "$IMAGE_LOG" >&2
+	fail "the image generation failed, the details are in $IMAGE_LOG"
+fi
+
 # Stage 7: image inspection. Both image roles are resolved by their role
 # pattern and profile segment, never by an exact file name, because the
 # buildroot resolves the name prefix only at build time. A missing, empty,
@@ -374,13 +382,36 @@ fi
 # the lock records as UNRESOLVED, and it survives a failed resolution.
 IMAGE_TARGET_DIR="$SOURCE_DIR/bin/targets/$(plan_value target.target)/$(plan_value target.subtarget)"
 if [ -d "$IMAGE_TARGET_DIR" ]; then
-	ls -1 "$IMAGE_TARGET_DIR" > "$LOGS/image-dir.txt" 2>&1 || true
+	ls -la "$IMAGE_TARGET_DIR" > "$LOGS/image-dir.txt" 2>&1 || true
+	for extra in sha256sums config.buildinfo version.buildinfo feeds.buildinfo; do
+		if [ -f "$IMAGE_TARGET_DIR/$extra" ]; then
+			cp "$IMAGE_TARGET_DIR/$extra" "$LOGS/" 2>/dev/null || true
+		fi
+	done
+	for manifest in "$IMAGE_TARGET_DIR"/*.manifest; do
+		if [ -f "$manifest" ]; then
+			cp "$manifest" "$LOGS/" 2>/dev/null || true
+		fi
+	done
 else
 	printf 'no image directory: %s\n' "$IMAGE_TARGET_DIR" > "$LOGS/image-dir.txt"
 fi
-python3 "$HELPER" artifacts --lock "$LOCK" --source-dir "$SOURCE_DIR" \
-	--out "$LOGS/artifacts.json" > "$LOGS/artifacts.stdout" ||
+
+BUILD_DIR_TMP=$(find "$SOURCE_DIR/build_dir" -type d -path '*/linux-*/tmp' 2>/dev/null | head -n 1)
+if [ -n "$BUILD_DIR_TMP" ] && [ -d "$BUILD_DIR_TMP" ]; then
+	ls -la "$BUILD_DIR_TMP" > "$LOGS/build-dir-tmp.txt" 2>&1 || true
+fi
+
+if ! python3 "$HELPER" artifacts --lock "$LOCK" --source-dir "$SOURCE_DIR" \
+	--out "$LOGS/artifacts.json" > "$LOGS/artifacts.stdout" 2>&1; then
+	if [ -s "$LOGS/artifacts.stdout" ]; then
+		cat "$LOGS/artifacts.stdout" >&2
+	fi
+	if [ -f "$IMAGE_LOG" ]; then
+		grep -E "(WARNING: Image file|too big|ubinize:|check-size)" "$IMAGE_LOG" >&2 || true
+	fi
 	fail "the build did not produce the two inspected firmware image roles"
+fi
 cat "$LOGS/artifacts.json"
 
 # The package manifest of the build: every package the buildroot produced. It

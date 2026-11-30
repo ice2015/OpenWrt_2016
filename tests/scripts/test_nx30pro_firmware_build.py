@@ -277,6 +277,9 @@ case "$1" in
 \t\tcp "$FIXTURE_CONFIG" .config
 \t\texit 0
 \t\t;;
+\ttarget/linux/install)
+\t\texit 0
+\t\t;;
 esac
 echo "compile" >> "$FIXTURE_STAGE_LOG"
 echo "compiling the pinned source"
@@ -1233,7 +1236,7 @@ class Nx30ProFirmwareDevicePortVerifierTests(unittest.TestCase):
 
     def test_verify_image_rules_accepts_the_ported_profile(self):
         found = self.helper.verify_image_rules(self.image_rules, self.lock)
-        self.assertEqual("110592k", found["IMAGE_SIZE"])
+        self.assertEqual("114688k", found["IMAGE_SIZE"])
         self.assertEqual("mt7981-h3c-nx30pro-112M", found["DEVICE_DTS"])
         self.assertEqual("h3c,nx30pro", found["SUPPORTED_DEVICES"])
         self.assertEqual(
@@ -1253,15 +1256,15 @@ class Nx30ProFirmwareDevicePortVerifierTests(unittest.TestCase):
             self.profile_rules.replace("h3c_nx30pro_112M", "h3c_nx30pro")
             .replace("mt7981-h3c-nx30pro-112M", "mt7981-h3c-nx30pro")
             .replace("NX30PRO (with 112M ubi)", "NX30PRO")
-            .replace("110592k", "65536k")
+            .replace("114688k", "65536k")
         )
         with self.assertRaises(Exception):
             self.helper.verify_image_rules(stock, self.lock)
 
     def test_verify_image_rules_rejects_an_approximate_image_limit(self):
-        for size in ("110000k", "110593k", "112M", "110592K"):
+        for size in ("110000k", "114689k", "112M", "114688K"):
             text = self.image_rules.replace(
-                "IMAGE_SIZE := 110592k", "IMAGE_SIZE := %s" % size
+                "IMAGE_SIZE := 114688k", "IMAGE_SIZE := %s" % size
             )
             self.assertNotEqual(self.image_rules, text, size)
             with self.assertRaises(Exception, msg=size):
@@ -1612,7 +1615,7 @@ class Nx30ProFirmwareOrchestrationTests(unittest.TestCase):
                 "build-plan.json", "preflight.json", "configure.log",
                 "device-tree.json", "image-rules.json", "final-config.json",
                 "overlay.json", "download.log", "build.log", "artifacts.json",
-                "packages.txt",
+                "packages.txt", "image-install.log",
             ):
                 self.assertTrue((artifact / "logs" / name).is_file(), name)
 
@@ -1627,7 +1630,7 @@ class Nx30ProFirmwareOrchestrationTests(unittest.TestCase):
             )
             for entry in report["artifacts"]:
                 self.assertEqual(64, len(entry["sha256"]))
-                self.assertLess(entry["size"], 110592 * 1024)
+                self.assertLess(entry["size"], 114688 * 1024)
             self.assertEqual(18, len(report["config_audit"]["hard_gates"]))
             for entry in report["config_audit"]["hard_gates"]:
                 self.assertEqual("enabled", entry["state"], entry)
@@ -1838,7 +1841,7 @@ class Nx30ProFirmwareArtifactTests(unittest.TestCase):
         oversized = self.image_dir / FACTORY_NAME
         oversized.unlink()
         oversized.write_bytes(b"UBI#")
-        os.truncate(str(oversized), (110592 + 1) * 1024)
+        os.truncate(str(oversized), (114688 + 1) * 1024)
         with self.assertRaises(self.helper.ArtifactError) as caught:
             self.resolve()
         self.assertIn("image limit", str(caught.exception))

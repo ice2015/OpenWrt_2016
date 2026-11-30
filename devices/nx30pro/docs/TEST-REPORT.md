@@ -115,7 +115,7 @@ SHA-256、最终 `.config` 的审计结果、`packages.txt` 与 `feeds-lock.json
 
 | 角色 | 规则 | 说明 |
 |---|---|---|
-| `factory.bin` | 见下 | 112 MiB `ubi` 分区的原始 UBI 镜像，上限 `IMAGE_SIZE := 110592k` |
+| `factory.bin` | 见下 | 112 MiB `ubi` 分区的原始 UBI 镜像，上限 `IMAGE_SIZE := 114688k` |
 | `sysupgrade.bin` | 见下 | 带元数据的 sysupgrade tar 包，供 LuCI 升级页与 `sysupgrade` 命令使用 |
 
 两个角色由移植进 `mt7981.mk` 的镜像规则区分：factory 是

@@ -27,7 +27,7 @@
 
 | 角色 | 名字后缀 | 用途 |
 |---|---|---|
-| factory 镜像 | `factory.bin` | 112 MiB `ubi` 分区的原始 UBI 镜像，上限 `IMAGE_SIZE := 110592k` |
+| factory 镜像 | `factory.bin` | 112 MiB `ubi` 分区的原始 UBI 镜像，上限 `IMAGE_SIZE := 114688k` |
 | sysupgrade 镜像 | `sysupgrade.bin` | 带元数据的 sysupgrade tar 包，供 LuCI 升级页与 `sysupgrade` 命令使用 |
 
 两个角色由镜像规则区分，规则写在移植补丁加进 `mt7981.mk` 的 profile 里：

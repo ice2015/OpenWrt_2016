@@ -1179,7 +1179,7 @@ class Nx30ProFirmwareDevicePortTests(unittest.TestCase):
 
     def test_image_rules_carry_the_explicit_limit_and_distinct_roles(self):
         rules = self.image_rules
-        self.assertIn("IMAGE_SIZE := 110592k", rules)
+        self.assertIn("IMAGE_SIZE := 114688k", rules)
         self.assertIn("BLOCKSIZE := 128k", rules)
         self.assertIn("PAGESIZE := 2048", rules)
         self.assertIn("UBINIZE_OPTS := -E 5", rules)
@@ -1195,7 +1195,7 @@ class Nx30ProFirmwareDevicePortTests(unittest.TestCase):
         self.assertNotIn("IMAGE/factory.bin := sysupgrade-tar", rules)
         self.assertNotIn("IMAGE/sysupgrade.bin := append-ubi", rules)
         image = self.lock["image"]
-        self.assertEqual(110592, image["image_size_kib"])
+        self.assertEqual(114688, image["image_size_kib"])
         self.assertEqual("factory.bin", image["factory_image"])
         self.assertEqual("sysupgrade.bin", image["sysupgrade_image"])
         self.assertEqual("append-ubi | check-size $$$$(IMAGE_SIZE)", image["factory_rule"])

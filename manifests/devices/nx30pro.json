@@ -28,7 +28,7 @@
     "factory": {
       "suffix": "factory.bin",
       "rule": "append-ubi | check-size $$$$(IMAGE_SIZE)",
-      "purpose": "Raw UBI image of the 112 MiB ubi partition, refused by check-size when it exceeds the 110592k image limit."
+      "purpose": "Raw UBI image of the 112 MiB ubi partition, refused by check-size when it exceeds the 114688k image limit."
     },
     "sysupgrade": {
       "suffix": "sysupgrade.bin",

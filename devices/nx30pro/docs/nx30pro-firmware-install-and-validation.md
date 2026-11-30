@@ -101,7 +101,7 @@ sha256sum <备份文件列表> > SHA256SUMS
 | 目标 | 入口 | 写入对象 | 说明 |
 |---|---|---|---|
 | 启动链 | 网页恢复入口 `http://192.168.1.1/` 或串口 `mtkupgrade fip` | `fip` 分区（NMBM 逻辑 `0x380000`，2 MiB） | 见启动链恢复文档；这是升级候选启动链的路径 |
-| 系统固件 | 网页恢复入口上传 `firmware` | `ubi` 分区（NMBM 逻辑 `0x580000`，112 MiB） | 写入 `factory.bin`（上限 110592k）；**这一步会按 112M 布局擦除 `pdt_data`、`pdt_data_1`、`exp`、`plugin`** |
+| 系统固件 | 网页恢复入口上传 `firmware` | `ubi` 分区（NMBM 逻辑 `0x580000`，112 MiB） | 写入 `factory.bin`（上限 114688k）；**这一步会按 112M 布局擦除 `pdt_data`、`pdt_data_1`、`exp`、`plugin`** |
 | 系统固件 | LuCI 升级页 / `sysupgrade` 命令 | `ubi` 分区 | 只在已经运行同一 profile 的本系统时使用，输入是 `sysupgrade.bin`；它与 `factory.bin` 都**不是启动链镜像**，不能互换 |
 | 启动链 | 网页恢复入口上传 `bl2` | `bl2` 分区（NMBM 逻辑 `0x000000`，1 MiB） | 只在确实需要更换 BL2 时使用 |
 

@@ -98,9 +98,9 @@
   },
   "image": {
     "rules_file": "target/linux/mediatek/image/mt7981.mk",
-    "image_size": "110592k",
-    "image_size_kib": 110592,
-    "image_size_note": "IMAGE_SIZE := 110592k is the upper bound of the factory image, taken from the 112M port reference, not a measured size. The UBI partition of the partition contract is 112 MiB, so the image has about 4 MiB of head room. Both stay UNRESOLVED until the first real build reports them.",
+    "image_size": "114688k",
+    "image_size_kib": 114688,
+    "image_size_note": "IMAGE_SIZE := 114688k is the upper bound of the factory image, matching the 112 MiB (0x7000000 = 117440512 bytes = 114688 KiB) ubi partition of the partition contract. Both stay UNRESOLVED until the first real build reports them.",
     "blocksize": "128k",
     "pagesize": 2048,
     "ubinize_opts": "-E 5",
@@ -1157,7 +1157,7 @@
     {
       "topic": "112M device tree compile and the two image roles",
       "status": "UNRESOLVED",
-      "needed": "Probe run 46108752994 proved the ported profile is selected in the final .config of the patched tree, but it stopped before any compile. A full authorized candidate build is still needed: the ported device tree has to compile, both image roles have to be produced and the factory image has to pass check-size against IMAGE_SIZE := 110592k."
+      "needed": "Probe run 46108752994 proved the ported profile is selected in the final .config of the patched tree, but it stopped before any compile. A full authorized candidate build is still needed: the ported device tree has to compile, both image roles have to be produced and the factory image has to pass check-size against IMAGE_SIZE := 114688k."
     },
     {
       "topic": "WAN MAC value of the device",

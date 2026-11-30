@@ -25,7 +25,7 @@ evidence only, and rebase it onto the pinned source:
   larger UBI area.
 - Device/h3c_nx30pro_112M keeps SUPPORTED_DEVICES h3c,nx30pro, so the
   board.d files of the pinned source match this device tree unchanged.
-  It carries the explicit image limit IMAGE_SIZE := 110592k with
+  It carries the explicit image limit IMAGE_SIZE := 114688k with
   check-size on the factory image, and the two distinct roles
   factory.bin (append-ubi) and sysupgrade.bin (sysupgrade-tar with
   metadata).
@@ -271,7 +271,7 @@ index 79dfe1f..69eb556 100644
 +  UBINIZE_OPTS := -E 5
 +  BLOCKSIZE := 128k
 +  PAGESIZE := 2048
-+  IMAGE_SIZE := 110592k
++  IMAGE_SIZE := 114688k
 +  KERNEL_IN_UBI := 1
 +  IMAGES += factory.bin
 +  IMAGE/factory.bin := append-ubi | check-size $$$$(IMAGE_SIZE)

@@ -168,7 +168,7 @@ runner 只有 4 核、约 7 GiB 内存，而本底座的 Go 与容器包比常�
 加进 `target/linux/mediatek/image/mt7981.mk`：
 
 - factory 角色，规则 `append-ubi | check-size $$(IMAGE_SIZE)`：112 MiB `ubi` 分区的
-  原始 UBI 镜像，超过 `IMAGE_SIZE := 110592k` 时 `check-size` 直接拒绝构建。
+  原始 UBI 镜像，超过 `IMAGE_SIZE := 114688k` 时 `check-size` 直接拒绝构建。
 - sysupgrade 角色，规则 `sysupgrade-tar | append-metadata`：带元数据的 sysupgrade tar 包，
   供 LuCI 升级页与 `sysupgrade` 命令使用。
 
@@ -179,7 +179,7 @@ factory 镜像写的是 `ubi` 分区，sysupgrade 包只在已经运行本系统
 
 其余 profile 事实：`BLOCKSIZE := 128k`、`PAGESIZE := 2048`、`UBINIZE_OPTS := -E 5`、
 `KERNEL_IN_UBI := 1`、`SUPPORTED_DEVICES := h3c,nx30pro`、
-`IMAGE_SIZE := 110592k`（**上限**，不是实测大小）。子目标默认只构建 sysupgrade
+`IMAGE_SIZE := 114688k`（**上限**，不是实测大小）。子目标默认只构建 sysupgrade
 （`target/linux/mediatek/image/Makefile:19` 的 `IMAGES := sysupgrade.bin`），
 所以 profile 显式 `IMAGES += factory.bin`；`verify-image-rules` 两边都校验。
 
