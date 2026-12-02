@@ -25,7 +25,7 @@ layers:
 variants:
   - id: full
     display_name: Full (112 MiB)
-    package_set: full
+    package_set: custom
     status: candidate
     notes:
       - The firmware was compiled in GitHub Actions run 46330694856. It was not verified on hardware.
@@ -73,6 +73,7 @@ image:
       purpose: Sysupgrade tar archive with appended metadata for the LuCI upgrade page and the sysupgrade command; not a boot loader image and not interchangeable with the factory image.
 build:
   driver: device-specific
+  ready: true
   script: devices/nx30pro/build/build.sh
 artifact_patterns:
   - bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-*factory.bin

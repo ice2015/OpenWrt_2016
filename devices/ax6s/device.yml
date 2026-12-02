@@ -61,19 +61,27 @@ partition_contract:
       size: 524288
     - label: ubi
       offset: 3407872
-      size: 120586240
+      size: 120061952
 image:
-  image_size_kib: 115200
+  image_size_kib: 117248
   roles:
-    - factory
-    - sysupgrade
+    - id: sysupgrade
+      suffix: "sysupgrade.itb"
+      limit_kib: 117248
+      purpose: The sysupgrade image of the upstream profile. It carries the kernel and the root filesystem in one FIT image.
+    - id: factory
+      suffix: factory.bin
+      limit_kib: 117760
+      purpose: The factory image of the upstream profile. It prepends the ubi-loader of the device, so it is 512 KiB larger than the ubi partition.
 build:
   driver: generic
+  ready: true
 artifact_patterns:
   - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*factory.bin
-  - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*sysupgrade.bin
+  - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*sysupgrade.itb
 docs:
   - docs/adding-a-device.md
 notes:
-  - The image size of 115200 KiB is derived from the 0x7280000 ubi partition of the upstream device tree and still has to be confirmed against a real build.
+  - The image size follows the 0x7280000 ubi partition of the upstream device tree. The upstream profile defines no check-size rule, so the limit is checked by this repository instead.
+  - The factory image prepends the 512 KiB ubi-loader of the device and therefore has its own limit.
   - The device stays planned until its own source lock and image size are verified.

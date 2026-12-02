@@ -26,6 +26,10 @@ SCRIPTS = (
     "service-toggle.sh",
     "singbox-rollback.sh",
     "build-uboot.sh",
+    "build-firmware.sh",
+    "verify-images.sh",
+    "verify-packages.sh",
+    "verify-partitions.sh",
     "preflight.sh",
     "plant-profile.sh",
     "plant-access.sh",
@@ -764,11 +768,11 @@ class ScriptInterfaceTests(unittest.TestCase):
             result = run_script("list-targets.sh", cwd=Path(directory))
 
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertEqual(7, len(result.stdout.splitlines()))
-        self.assertIn("openwrt\ttr3000\tunresolved\tTR3000", result.stdout)
-        # The lock is promoted from the authorized defconfig probe, so this
-        # target reports ready; every other target stays unresolved.
-        self.assertIn("immortalwrt-mt798x\tnx30pro\tready\tNX30 Pro", result.stdout)
+        self.assertEqual(10, len(result.stdout.splitlines()))
+        self.assertIn("openwrt-24.10\tx86-64\tunresolved\tx86_64", result.stdout)
+        self.assertIn("immortalwrt-24.10\twr30u\tunresolved\tXiaomi Mi Router WR30U", result.stdout)
+        self.assertIn("immortalwrt-mt798x\tnx30pro\tready\tH3C Magic NX30 Pro", result.stdout)
+        self.assertIn("immortalwrt-mt798x-6.6-tr3000\ttr3000\tready\tCudy TR3000 v1", result.stdout)
 
     def test_build_propagates_unsupported_pair_exit_code_before_mutation(self) -> None:
         work = ROOT / "work"
@@ -786,7 +790,7 @@ class ScriptInterfaceTests(unittest.TestCase):
         if work.exists():
             self.fail("test requires work/ to be absent")
 
-        result = run_script("build.sh", "--distribution", "openwrt", "--device", "tr3000")
+        result = run_script("build.sh", "--distribution", "openwrt-24.10", "--device", "x86-64")
 
         self.assertEqual(3, result.returncode)
         self.assertIn("UNRESOLVED", result.stderr)

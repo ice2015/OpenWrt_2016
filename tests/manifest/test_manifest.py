@@ -44,7 +44,7 @@ class ManifestTests(unittest.TestCase):
             pairs,
         )
 
-    def test_a_planned_device_is_not_build_ready(self) -> None:
+    def test_a_device_that_is_not_ready_to_build_is_not_build_ready(self) -> None:
         catalog = load_catalog(ROOT)
 
         targets = {
@@ -52,10 +52,25 @@ class ManifestTests(unittest.TestCase):
             for target in list_targets(catalog)
         }
 
-        for device_id in ("ax6s", "wr30u"):
-            target = targets[("immortalwrt-24.10", device_id)]
-            self.assertFalse(target.build_ready, device_id)
-            self.assertIn("device status is planned", target.unresolved)
+        target = targets[("immortalwrt-24.10", "wr30u")]
+        self.assertFalse(target.build_ready)
+        self.assertTrue(
+            any("device build is not ready" in item for item in target.unresolved),
+            target.unresolved,
+        )
+
+    def test_a_planned_device_may_be_built_as_a_candidate(self) -> None:
+        """Being planned and being buildable are two different questions."""
+        catalog = load_catalog(ROOT)
+
+        targets = {
+            (target.distribution_id, target.device_id): target
+            for target in list_targets(catalog)
+        }
+
+        target = targets[("immortalwrt-24.10", "ax6s")]
+        self.assertTrue(target.build_ready)
+        self.assertEqual((), target.unresolved)
 
     def test_invalid_json_raises_manifest_error(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

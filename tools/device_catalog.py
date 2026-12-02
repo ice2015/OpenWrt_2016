@@ -83,8 +83,17 @@ class DeviceProfile:
 
     @property
     def build_ready(self) -> bool:
-        """A device is buildable only when it is not a planned skeleton."""
-        return self.status in ("verified", "candidate")
+        """Whether a build may start for this device.
+
+        This is a different question from the verification status: a device may
+        be compiled as a candidate long before it was verified on hardware.
+        """
+        ready = self.build.get("ready")
+        return True if ready is None else bool(ready)
+
+    @property
+    def build_blocked_reason(self) -> str:
+        return str(self.build.get("blocked_reason", "") or "")
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -428,6 +437,13 @@ def validate_catalog(
         if driver not in ("generic", "device-specific"):
             errors.append(
                 f"device {device.id}: build.driver must be generic or device-specific: {driver}"
+            )
+        ready = build.get("ready")
+        if ready is not None and not isinstance(ready, bool):
+            errors.append(f"device {device.id}: build.ready must be true or false")
+        if ready is False and not _text(build.get("blocked_reason"), root / device.path, "build.blocked_reason"):
+            errors.append(
+                f"device {device.id}: a device that is not ready needs a build.blocked_reason"
             )
         script = _text(build.get("script"), root / device.path, "build.script")
         if script and not (root / script).exists():

@@ -3,8 +3,8 @@
 
 The V2 catalog has three parts that this module joins:
 
-* ``sources/<id>.yml`` — one pinned source version each (see ``tools/sources.py``);
-* ``devices/<id>/device.yml`` — one device descriptor each (see ``tools/devices.py``);
+* ``sources/<id>.yml`` — one pinned source version each (see ``tools/source_catalog.py``);
+* ``devices/<id>/device.yml`` — one device descriptor each (see ``tools/device_catalog.py``);
 * ``manifests/sources.json`` — the layer wiring that connects the two.
 
 A legacy catalog (``manifests/devices/<id>.json`` and inline revisions in
@@ -67,6 +67,8 @@ class Device:
     status: str = ""
     variants: tuple[str, ...] = ()
     path: str = ""
+    build_ready: bool = True
+    build_blocked_reason: str = ""
 
 
 @dataclass(frozen=True)
@@ -154,6 +156,8 @@ def _descriptor_device(profile: device_catalog.DeviceProfile) -> Device:
         status=profile.status,
         variants=tuple(variant.id for variant in profile.variants),
         path=profile.path,
+        build_ready=profile.build_ready,
+        build_blocked_reason=profile.build_blocked_reason,
     )
 
 
@@ -303,8 +307,9 @@ def _unresolved(source: Source, device: Device, revision_override: str | None = 
     for field in ("target", "subtarget", "profile"):
         if getattr(device, field) == UNRESOLVED:
             unresolved.append(f"device {field} is UNRESOLVED")
-    if device.status == "planned":
-        unresolved.append("device status is planned")
+    if not device.build_ready:
+        reason = device.build_blocked_reason or "the device is not ready to build"
+        unresolved.append(f"device build is not ready: {reason}")
     return tuple(unresolved)
 
 
@@ -337,6 +342,7 @@ def _resolved_payload(catalog: Catalog, source: Source, device: Device, revision
         "source_file": source.file,
         "kernel": source.kernel,
         "device_status": device.status,
+        "build_ready": device.build_ready,
         "variants": list(device.variants),
         "target": device.target,
         "subtarget": device.subtarget,

@@ -43,6 +43,8 @@ image:
     - sysupgrade
 build:
   driver: generic
+  ready: false
+  blocked_reason: The boot chain layout of this device is not verified. The kernel visible ubi partition is known, the mtdparts of the boot loader are not.
 artifact_patterns:
   - bin/targets/mediatek/filogic/*xiaomi_mi-router-wr30u-ubootmod*sysupgrade*
 docs:

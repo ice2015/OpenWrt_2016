@@ -80,6 +80,7 @@ image:
   pagesize: 2048
 build:
   driver: device-specific
+  ready: true
   script: devices/tr3000/build/build-lite.sh
 artifact_patterns:
   - bin/targets/mediatek/filogic/*cudy_tr3000-v1-ubootmod*sysupgrade*
