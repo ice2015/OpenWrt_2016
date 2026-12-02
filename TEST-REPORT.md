@@ -13,7 +13,7 @@
 | TR3000 | DHCP U-Boot | `weekdaycare/bl-mt798x-dhcpd` | 通过 | **通过** | 见 `devices/tr3000/uboot/flashing-record.md` |
 | NX30 Pro | Full 112M | `immortalwrt-mt798x` @ `740103d6` | 通过 | 未授权 | run `46330694856`，见第 3 节 |
 | NX30 Pro | U-Boot SP1 | `Yuzhii0718/bl-mt798x-dhcpd` @ `e4cf4dc7` | 通过 | 未授权 | run `46096386417` |
-| AX6S | Full | `immortalwrt-24.10` @ `2e13223a` | 见第 4 节 | 未授权 | 本地构建 |
+| AX6S | Full | `immortalwrt-24.10` @ `2e13223a` | 通过 | 未授权 | 本地构建，见第 4 节 |
 | WR30U | — | `immortalwrt-24.10` | 未开始 | 未授权 | 构建被门禁阻止 |
 
 ## 2. V2 框架自身的验证
@@ -112,11 +112,19 @@
 | 目录门禁 | 通过 |
 | 配置合并 | 通过（30 个请求符号，缺失 0，错误 0） |
 | `make defconfig` | 通过，唯一 profile `xiaomi_redmi-router-ax6s` |
-| `make download` / `make` | 见下 |
-| 产物校验 | 见下 |
+| `make download` / `make` | 通过（过程中另修复 WSL2 `PATH` 含 `(x86)` 导致 `uboot-mediatek` 失败及相对 `--artifact-dir` 路径问题） |
+| 分区合同校验 | 通过（`verify-partitions.sh --device ax6s --device-tree ...`，修复 `partition_contract.py` 嵌套子节点解析与 `ax6s` UBI 大小 `0x7280000` = `120061952` B） |
+| 产物契约校验 | 通过（`verify-images.sh --device ax6s`，角色 `sysupgrade` 与 `factory` 齐全，均在上限内，无报错） |
 | **真机验证** | **未授权、未执行** |
 
-（本节的最终结果在构建结束后补记，见下方“构建结论”。）
+#### 4.2.1 产物与校验和（`output/ax6s-build/images/`）
+
+| 角色 / 文件 | 大小（字节） | SHA-256 |
+| --- | --- | --- |
+| `factory`：`immortalwrt-mediatek-mt7622-xiaomi_redmi-router-ax6s-factory.bin` | 41811968 | `df355743b5c5106b6b9b4278bc126a7647bd180331ad8b9c4c8d5486ae703cf5` |
+| `sysupgrade`：`immortalwrt-mediatek-mt7622-xiaomi_redmi-router-ax6s-squashfs-sysupgrade.itb` | 39068803 | `28a9bc904548d732273babf70de7d237b5aa2df76dd0cc48e617db1acfd9c821` |
+
+`build-report.json` 已标记 `"candidate": true`，**未在真机验证，不代表可在设备上运行**。
 
 ## 5. 尚未验证 / 未授权
 
@@ -135,3 +143,4 @@
 | 日期 | 变更 |
 | --- | --- |
 | 2026-12-01 | 建立本文件；记录 V2 目录的静态验证、既有 NX30 Pro CI 产物的本地复核、AX6S 通用驱动的端到端构建 |
+| 2026-12-02 | 补记 AX6S 本地端到端构建完成产物、校验和与分区/镜像契约验证结果 |
