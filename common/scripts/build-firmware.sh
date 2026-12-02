@@ -247,6 +247,10 @@ fi
 [[ -n "$FEED_DIR" ]] || framework_die "--feed-dir is required"
 [[ -n "$ARTIFACT_DIR" ]] || framework_die "--artifact-dir is required"
 
+SOURCE_DIR="$("$PYTHON_BIN" -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$SOURCE_DIR")"
+FEED_DIR="$("$PYTHON_BIN" -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$FEED_DIR")"
+ARTIFACT_DIR="$("$PYTHON_BIN" -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$ARTIFACT_DIR")"
+
 mkdir -p "$ARTIFACT_DIR/logs" "$ARTIFACT_DIR/images"
 printf '%s\n' "$PLAN" > "$ARTIFACT_DIR/logs/build-plan.json"
 
