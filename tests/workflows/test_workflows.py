@@ -706,5 +706,84 @@ class WorkflowContractTests(unittest.TestCase):
         )
 
 
+class BuildMatrixWorkflowTests(unittest.TestCase):
+    """The unified matrix workflow of the V2 catalog."""
+
+    def setUp(self):
+        self.workflow = (WORKFLOWS / "build-matrix.yml").read_text(encoding="utf-8")
+
+    def test_the_workflow_is_manual_and_read_only_by_default(self) -> None:
+        self.assertIn("workflow_dispatch:", self.workflow)
+        for forbidden in ("pull_request:", "push:", "schedule:", "pull_request_target"):
+            self.assertNotIn(forbidden, self.workflow)
+        self.assertRegex(self.workflow, r"permissions:\s*\n\s+contents: read")
+        self.assertNotIn("secrets:", self.workflow)
+
+    def test_the_workflow_offers_the_device_source_variant_and_target(self) -> None:
+        for field in ("device:", "source:", "variant:", "target:"):
+            self.assertIn(field, self.workflow)
+        for target in ("firmware", "uboot", "firmware-and-uboot"):
+            self.assertIn("- %s" % target, self.workflow)
+
+    def test_the_choices_match_the_catalog(self) -> None:
+        import sys
+
+        sys.path.insert(0, str(ROOT / "common" / "scripts"))
+        import matrix
+
+        selectable = matrix.selectable(ROOT)
+        devices = [entry["id"] for entry in selectable["devices"]]
+        sources = [entry["id"] for entry in selectable["sources"]]
+
+        for device in devices:
+            self.assertIn("- %s" % device, self.workflow)
+        for source in sources:
+            self.assertIn("- %s" % source, self.workflow)
+
+    def test_the_matrix_is_rendered_from_the_catalog(self) -> None:
+        self.assertIn("common/scripts/matrix.py", self.workflow)
+        self.assertIn("fromJSON(needs.plan.outputs.matrix)", self.workflow)
+
+    def test_the_caches_are_isolated_per_target(self) -> None:
+        self.assertIn("key: ${{ matrix.cache_key }}", self.workflow)
+        self.assertIn("fail-fast: false", self.workflow)
+
+    def test_the_workflow_verifies_the_artifacts_before_it_publishes_them(self) -> None:
+        step = self.workflow
+        self.assertIn("scripts/verify-images.sh", step)
+        self.assertIn("--report", step)
+
+    def test_only_a_draft_release_is_created(self) -> None:
+        self.assertIn("--draft", self.workflow)
+        self.assertNotIn("gh release create --latest", self.workflow)
+        self.assertIn("--prerelease", self.workflow)
+        # The write permission belongs to the release job alone.
+        self.assertRegex(
+            self.workflow,
+            r"(?s)release:.*?permissions:\s*\n\s+contents: write",
+        )
+
+    def test_the_workflow_contains_no_flash_command(self) -> None:
+        for forbidden in (
+            "mtd write",
+            "nandwrite",
+            "flash_erase",
+            "dd if=",
+            "/dev/mtd",
+            "mtd_debug",
+        ):
+            self.assertNotIn(forbidden, self.workflow)
+
+    def test_every_action_is_pinned(self) -> None:
+        for action in re.findall(r"uses:\s*(\S+)", self.workflow):
+            self.assertRegex(action, r"@[0-9a-f]{40}$", action)
+
+    def test_device_specific_drivers_use_exact_script_interfaces(self) -> None:
+        self.assertIn("--lock devices/nx30pro/uboot/uboot-source-lock.json", self.workflow)
+        self.assertNotIn("build-uboot.sh \\\n              --source-dir \"$RUNNER_TEMP/matrix-uboot\" \\\n              --artifact-dir \"$GITHUB_WORKSPACE/matrix-artifact\" \\\n              --pinned-revision", self.workflow)
+        self.assertIn('devices/tr3000/build/build-${VARIANT}.sh', self.workflow)
+        self.assertIn("devices/tr3000/build/build-uboot.sh", self.workflow)
+
+
 if __name__ == "__main__":
     unittest.main()

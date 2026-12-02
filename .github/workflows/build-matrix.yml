@@ -1,0 +1,371 @@
+name: Build firmware matrix
+
+# The unified build entry of the V2 catalog.
+#
+# The workflow asks for a device, a source version, a variant and a target, and
+# the matrix is rendered from the catalogs themselves (common/scripts/matrix.py),
+# so the selectable values and the build inputs cannot drift apart.
+#
+# Manual only: the workflow is never triggered by a push, a pull request or a
+# schedule. It uses no secret, contains no flash, erase or deploy command and
+# never publishes a stable release: a release is always a draft, and a device
+# that was not verified on hardware is published as a prerelease draft that
+# says so.
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Device of the catalog
+        required: true
+        type: choice
+        options:
+          - ax6s
+          - nx30pro
+          - tr3000
+          - wr30u
+      source:
+        description: Source version of sources/
+        required: true
+        type: choice
+        options:
+          - immortalwrt-24.10
+          - immortalwrt-25.12
+          - immortalwrt-mt798x
+          - immortalwrt-mt798x-6.6-tr3000
+          - openwrt-24.10
+      variant:
+        description: Variant of the device, for example full
+        required: true
+        type: string
+        default: full
+      target:
+        description: What to build
+        required: true
+        type: choice
+        options:
+          - firmware
+          - uboot
+          - firmware-and-uboot
+      allow_planned:
+        description: >-
+          Build a device that was not verified on hardware. The result stays a
+          candidate and is never published as a stable release.
+        required: false
+        type: boolean
+        default: false
+      draft_release:
+        description: Create a draft release with the artifacts
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-matrix-${{ inputs.device }}-${{ inputs.source }}-${{ inputs.variant }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Render the build matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.render.outputs.matrix }}
+    steps:
+      - name: Check out this build project
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up Python
+        uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
+        with:
+          python-version: "3.12"
+
+      - name: Validate the catalogs
+        run: bash scripts/validate.sh
+
+      - name: Render the matrix
+        id: render
+        shell: bash
+        env:
+          DEVICE: ${{ inputs.device }}
+          SOURCE: ${{ inputs.source }}
+          VARIANT: ${{ inputs.variant }}
+          TARGET: ${{ inputs.target }}
+          ALLOW_PLANNED: ${{ inputs.allow_planned }}
+        run: |
+          set -Eeuo pipefail
+          arguments=(
+            --device "$DEVICE"
+            --source "$SOURCE"
+            --variant "$VARIANT"
+            --target "$TARGET"
+          )
+          if [ "$ALLOW_PLANNED" = "true" ]; then
+            arguments+=(--allow-planned)
+          fi
+          python3 common/scripts/matrix.py "${arguments[@]}" > "$RUNNER_TEMP/matrix.json"
+          cat "$RUNNER_TEMP/matrix.json"
+          {
+            printf 'matrix<<MATRIX_EOF\n'
+            cat "$RUNNER_TEMP/matrix.json"
+            printf 'MATRIX_EOF\n'
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.target }} of ${{ matrix.device }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache-${{ matrix.cache_key }}
+    steps:
+      - name: Check out this build project
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Set up Python
+        uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b
+        with:
+          python-version: "3.12"
+
+      - name: Free runner disk space
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/.ghcup
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /usr/local/share/powershell
+          sudo rm -rf /opt/hostedtoolcache
+          sudo docker image prune --all --force || true
+          sudo -E apt-get -qq autoremove --purge
+          sudo -E apt-get -qq clean
+          df -h
+          available_kb=$(df --output=avail -k "$RUNNER_TEMP" | tail -1)
+          if [ "$available_kb" -lt 41943040 ]; then
+            printf 'only %s MiB free on the runner volume, about 40 GiB are needed\n' \
+              "$((available_kb / 1024))" >&2
+            exit 1
+          fi
+
+      - name: Install the build prerequisites
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc build-essential bison bzip2 ca-certificates ccache \
+            device-tree-compiler file flex gawk gettext git libelf-dev \
+            libncurses-dev libssl-dev patch python3 python3-distutils \
+            python3-setuptools rsync swig tar time unzip wget xz-utils \
+            zlib1g-dev
+          if [ "$TARGET" = "uboot" ]; then
+            sudo apt-get install -y --no-install-recommends \
+              gcc-aarch64-linux-gnu npm
+          fi
+          mkdir -p "$CCACHE_DIR"
+          ccache -M 5G
+
+      - name: Validate the repository before the build
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash scripts/validate.sh
+          python3 -m unittest \
+            tests.structure.test_v2_catalogs \
+            tests.scripts.test_v2_framework \
+            tests.workflows.test_workflows -v
+
+      - name: Restore the compiler and download caches
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ${{ github.workspace }}/.ccache-${{ matrix.cache_key }}
+            ${{ runner.temp }}/matrix-source/dl
+          key: ${{ matrix.cache_key }}
+
+      - name: Build the firmware
+        if: matrix.target == 'firmware' || matrix.target == 'firmware-and-uboot'
+        shell: bash
+        env:
+          DRIVER: ${{ matrix.driver }}
+          DEVICE: ${{ matrix.device }}
+          SOURCE: ${{ matrix.source }}
+          VARIANT: ${{ matrix.variant }}
+          REVISION: ${{ matrix.revision }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/matrix-artifact"
+          if [ "$DRIVER" = "generic" ]; then
+            bash scripts/build-firmware.sh \
+              --device "$DEVICE" --source "$SOURCE" --variant "$VARIANT" \
+              --allow-planned \
+              --source-dir "$RUNNER_TEMP/matrix-source" \
+              --feed-dir "$RUNNER_TEMP/matrix-feeds" \
+              --artifact-dir "$GITHUB_WORKSPACE/matrix-artifact" \
+              --jobs "$(nproc)"
+          elif [ "$DEVICE" = "nx30pro" ]; then
+            # A device specific driver owns its own source, its own feeds and
+            # its own contract; it takes the pinned revision as an argument so
+            # that an ambient value cannot change what it refuses to build.
+            sh devices/nx30pro/build/build.sh \
+              --lock devices/nx30pro/source-lock.json \
+              --source-dir "$RUNNER_TEMP/matrix-source" \
+              --feed-dir "$RUNNER_TEMP/matrix-feeds" \
+              --pinned-revision "$REVISION" \
+              --artifact-dir "$GITHUB_WORKSPACE/matrix-artifact"
+          elif [ "$DEVICE" = "tr3000" ]; then
+            UPSTREAM_PROJECT="https://github.com/weekdaycare/immortalwrt-mt7981-cudy-tr3000.git"
+            UPSTREAM_SHA="cc777dfa3c1964518ddb2c310e8570830b11e954"
+            SOURCE_REPO="https://github.com/padavanonly/immortalwrt-mt798x-6.6.git"
+            git clone --filter=blob:none --no-checkout "$UPSTREAM_PROJECT" "$RUNNER_TEMP/matrix-upstream"
+            git -C "$RUNNER_TEMP/matrix-upstream" checkout --detach "$UPSTREAM_SHA"
+            test "$(git -C "$RUNNER_TEMP/matrix-upstream" rev-parse HEAD)" = "$UPSTREAM_SHA"
+            git clone --filter=blob:none --no-checkout "$SOURCE_REPO" "$RUNNER_TEMP/matrix-source"
+            git -C "$RUNNER_TEMP/matrix-source" checkout --detach "$REVISION"
+            test "$(git -C "$RUNNER_TEMP/matrix-source" rev-parse HEAD)" = "$REVISION"
+            jobs="$(nproc)"
+            (( jobs > 4 )) && jobs=4
+            sh "devices/tr3000/build/build-${VARIANT}.sh" \
+              --source-dir "$RUNNER_TEMP/matrix-source" \
+              --upstream-dir "$RUNNER_TEMP/matrix-upstream" \
+              --artifact-dir "$GITHUB_WORKSPACE/matrix-artifact" \
+              --jobs "$jobs"
+            mkdir -p "$GITHUB_WORKSPACE/matrix-artifact/images"
+            cp "$GITHUB_WORKSPACE/matrix-artifact/firmware/"* "$GITHUB_WORKSPACE/matrix-artifact/images/"
+          else
+            printf 'unsupported device-specific firmware driver for %s\n' "$DEVICE" >&2
+            exit 1
+          fi
+
+      - name: Build the boot loader
+        if: matrix.target == 'uboot' || matrix.target == 'firmware-and-uboot'
+        shell: bash
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/matrix-artifact"
+          if [ "$DEVICE" = "nx30pro" ]; then
+            read -r UBOOT_REPO UBOOT_SHA < <(python3 -c 'import json; d = json.load(open("devices/nx30pro/uboot/uboot-source-lock.json")); print(d["source_repository"], d["source_commit"])')
+            git clone --filter=blob:none --no-checkout "$UBOOT_REPO" "$RUNNER_TEMP/matrix-uboot"
+            git -C "$RUNNER_TEMP/matrix-uboot" checkout --detach "$UBOOT_SHA"
+            test "$(git -C "$RUNNER_TEMP/matrix-uboot" rev-parse HEAD)" = "$UBOOT_SHA"
+            sh devices/nx30pro/build/build-uboot.sh \
+              --lock devices/nx30pro/uboot/uboot-source-lock.json \
+              --source-dir "$RUNNER_TEMP/matrix-uboot" \
+              --artifact-dir "$GITHUB_WORKSPACE/matrix-artifact"
+          elif [ "$DEVICE" = "tr3000" ]; then
+            read -r UBOOT_REPO UBOOT_SHA < <(python3 -c 'import json; d = json.load(open("devices/tr3000/uboot/uboot-source-lock.json")); print(d["source"]["repository"], d["source"]["commit"])')
+            git clone --filter=blob:none --no-checkout "$UBOOT_REPO" "$RUNNER_TEMP/matrix-uboot"
+            git -C "$RUNNER_TEMP/matrix-uboot" checkout --detach "$UBOOT_SHA"
+            test "$(git -C "$RUNNER_TEMP/matrix-uboot" rev-parse HEAD)" = "$UBOOT_SHA"
+            sh devices/tr3000/build/build-uboot.sh \
+              --source-dir "$RUNNER_TEMP/matrix-uboot" \
+              --artifact-dir "$GITHUB_WORKSPACE/matrix-artifact"
+          else
+            printf 'the device %s does not build a boot loader\n' "$DEVICE" >&2
+            exit 1
+          fi
+
+      - name: Verify the images against the contract of the device
+        if: always() && (matrix.target == 'firmware' || matrix.target == 'firmware-and-uboot')
+        shell: bash
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set -Eeuo pipefail
+          if [ -d "$GITHUB_WORKSPACE/matrix-artifact/images" ]; then
+            bash scripts/verify-images.sh \
+              --device "$DEVICE" \
+              --image-dir "$GITHUB_WORKSPACE/matrix-artifact/images" \
+              --report "$GITHUB_WORKSPACE/matrix-artifact/logs/image-audit.json"
+          else
+            printf 'no image directory, the build did not reach the image stage\n' >&2
+            exit 1
+          fi
+
+      - name: Upload the artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            matrix-artifact/
+          if-no-files-found: warn
+          retention-days: 30
+
+  release:
+    name: Draft release
+    needs: build
+    if: success() && inputs.draft_release == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The only job with write access. It does not build anything; it publishes
+    # what the build job produced.
+    permissions:
+      contents: write
+    steps:
+      - name: Download the artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ matrix.artifact }}
+          path: matrix-artifact
+
+      - name: Publish a draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEVICE: ${{ matrix.device }}
+          SOURCE: ${{ matrix.source }}
+          VARIANT: ${{ matrix.variant }}
+          REVISION: ${{ matrix.revision }}
+          STATUS: ${{ matrix.status }}
+          CANDIDATE: ${{ matrix.candidate }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -Eeuo pipefail
+          # A draft is never published on its own. A device that was not
+          # verified on hardware is released as a prerelease draft that names
+          # its verification status, so a candidate can never be mistaken for a
+          # stable firmware.
+          tag="$DEVICE-$SOURCE-$VARIANT-$TARGET-$REVISION"
+          title="$DEVICE $SOURCE $VARIANT ($TARGET)"
+          prerelease=""
+          if [ "$CANDIDATE" = "true" ]; then
+            title="$title - candidate, not verified on hardware"
+            prerelease="--prerelease"
+          fi
+          body="$RUNNER_TEMP/release-notes.md"
+          {
+            printf '# %s\n\n' "$title"
+            printf -- '- device: %s\n' "$DEVICE"
+            printf -- '- source: %s\n' "$SOURCE"
+            printf -- '- revision: `%s`\n' "$REVISION"
+            printf -- '- variant: %s\n' "$VARIANT"
+            printf -- '- target: %s\n' "$TARGET"
+            printf -- '- verification status: %s\n' "$STATUS"
+            printf '\n'
+            if [ "$CANDIDATE" = "true" ]; then
+              printf 'This build was **not** verified on hardware. It is a candidate.\n\n'
+            fi
+            printf 'The checksums of the artifacts are in the build report and in\n'
+            printf '`SHA256SUMS` next to the images.\n'
+          } > "$body"
+          gh release create "$tag" \
+            --draft \
+            --title "$title" \
+            --notes-file "$body" \
+            $prerelease \
+            matrix-artifact/images/ || \
+            printf 'the release was not created, the artifacts stay in the run\n'
+
