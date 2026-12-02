@@ -13,18 +13,30 @@ proved it.
 
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+import yamlmin  # noqa: E402  (the repository tools are imported by path)
 DEVICE = ROOT / "devices" / "nx30pro"
 LOCK = DEVICE / "source-lock.json"
 UBOOT_LOCK = DEVICE / "uboot" / "uboot-source-lock.json"
 CONFIG = DEVICE / "config.config"
 FEEDS = DEVICE / "feeds.conf"
 MANIFEST = ROOT / "manifests" / "devices" / "nx30pro.json"
+DESCRIPTOR = DEVICE / "device.yml"
+SOURCE_CATALOG = ROOT / "sources" / "immortalwrt-mt798x.yml"
 SOURCES = ROOT / "manifests" / "sources.json"
+
+
+def descriptor() -> dict:
+    """Read the V2 device descriptor of the NX30 Pro."""
+    return yamlmin.load(DESCRIPTOR)
 REQUIREMENT_DOC = DEVICE / "docs" / "Command_fix.md"
 COMPATIBILITY_DOC = DEVICE / "docs" / "nx30pro-firmware-compatibility.md"
 VALIDATION_DOC = DEVICE / "docs" / "nx30pro-firmware-install-and-validation.md"
@@ -993,40 +1005,42 @@ class Nx30ProFirmwareDeviceLayerTests(unittest.TestCase):
         """
         self.assertTrue(FIRST_BOOT_DEFAULTS.is_file())
         self.assertTrue(WAN_MAC_README.is_file())
-        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        self.assertEqual(["devices/nx30pro/files"], manifest["overlay_layers"])
+        manifest = descriptor()
+        self.assertEqual(
+            ["devices/nx30pro/files"], manifest["layers"]["overlay_layers"]
+        )
 
-    def test_manifest_registers_the_device_with_its_own_source(self):
-        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    def test_descriptor_registers_the_device_with_its_own_source(self):
+        manifest = descriptor()
         self.assertEqual("nx30pro", manifest["id"])
-        self.assertEqual(["immortalwrt-mt798x"], manifest["supported_distributions"])
+        self.assertEqual("immortalwrt-mt798x", manifest["source"])
         self.assertEqual("mediatek", manifest["target"])
         self.assertEqual("mt7981", manifest["subtarget"])
         self.assertEqual("h3c_nx30pro_112M", manifest["profile"])
-        self.assertEqual(["devices/nx30pro/config.config"], manifest["config_layers"])
-        self.assertEqual(["devices/nx30pro/feeds.conf"], manifest["feed_layers"])
+        self.assertEqual(
+            ["devices/nx30pro/config.config"], manifest["layers"]["config_layers"]
+        )
+        self.assertEqual(["devices/nx30pro/feeds.conf"], manifest["layers"]["feed_layers"])
 
     def test_manifest_carries_the_locked_revision_only_because_the_probe_passed(self):
-        """The generic build entry point follows the device lock, never leads it.
+        """The catalog follows the device lock, never leads it.
 
-        `manifests/sources.json` is equal to the device source lock only after a
-        defconfig probe proved every hard gate; while the lock is not ready it
-        keeps the repository wide UNRESOLVED gate closed, so `scripts/build.sh`
-        and `tools/manifest.py resolve --require-build-ready` stop with status 3
-        instead of downloading the rejected or unproven source.
+        The source catalog entry of this device names the device source lock
+        instead of repeating its revision. The lock therefore decides the
+        revision, and the catalog can never point at another commit.
         """
+        catalog_entry = yamlmin.load(SOURCE_CATALOG)
+        self.assertEqual("immortalwrt-mt798x", catalog_entry["id"])
+        self.assertEqual("devices/nx30pro/source-lock.json", catalog_entry["lock"])
         sources = json.loads(SOURCES.read_text(encoding="utf-8"))
         source = {entry["id"]: entry for entry in sources["sources"]}
         self.assertIn("immortalwrt-mt798x", source)
+        self.assertEqual("sources/immortalwrt-mt798x.yml", source["immortalwrt-mt798x"]["file"])
         lock = json.loads(LOCK.read_text(encoding="utf-8"))
-        entry = source["immortalwrt-mt798x"]
-        self.assertEqual(SOURCE_REPOSITORY, entry["repository"])
+        self.assertEqual(SOURCE_REPOSITORY, lock["source"]["repository"])
         if lock["build_readiness"]["ready"]:
-            self.assertEqual(lock["source"]["revision"], entry["revision"])
             self.assertIn(PROBE_RUN, lock["build_readiness"]["required_evidence"])
-        else:
-            self.assertEqual("UNRESOLVED", entry["revision"])
-        self.assertNotEqual(REJECTED_REVISION, entry["revision"])
+        self.assertNotEqual(REJECTED_REVISION, lock["source"]["revision"])
 
 
 class Nx30ProFirmwareDocumentTests(unittest.TestCase):
@@ -1275,7 +1289,7 @@ class Nx30ProFirmwareDevicePortTests(unittest.TestCase):
             self.assertNotIn(forbidden, added, forbidden)
 
     def test_no_device_mac_is_embedded_in_the_device_layer(self):
-        for path in (PROFILE_PATCH, MAC_PATCH, LOCK, MANIFEST, CONFIG):
+        for path in (PROFILE_PATCH, MAC_PATCH, LOCK, DESCRIPTOR, CONFIG):
             text = path.read_text(encoding="utf-8")
             self.assertEqual([], MAC_ADDRESS.findall(text), path.name)
         for path in sorted((DEVICE / "files").rglob("*")):
@@ -1301,8 +1315,8 @@ class Nx30ProFirmwareDevicePortTests(unittest.TestCase):
             self.assertTrue(item["needed"], topic)
 
     def test_manifest_artifact_roles_match_the_ported_image_rules(self):
-        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-        roles = manifest["artifact_roles"]
+        manifest = descriptor()
+        roles = {role["id"]: role for role in manifest["image"]["roles"]}
         self.assertEqual({"factory", "sysupgrade"}, set(roles))
         image = self.lock["image"]
         self.assertEqual(image["factory_image"], roles["factory"]["suffix"])

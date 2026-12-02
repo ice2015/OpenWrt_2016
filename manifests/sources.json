@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "common_layers": {
     "config_layers": [
       "configs/common/base.config",
@@ -13,20 +13,18 @@
   },
   "sources": [
     {
-      "id": "openwrt",
-      "repository": "https://github.com/openwrt/openwrt.git",
-      "revision": "UNRESOLVED",
+      "id": "immortalwrt-24.10",
+      "file": "sources/immortalwrt-24.10.yml",
       "config_layers": [
-        "configs/distributions/openwrt.config"
+        "configs/distributions/immortalwrt.config"
       ],
       "feed_layers": [
-        "feeds/openwrt.conf"
+        "feeds/immortalwrt.conf"
       ]
     },
     {
-      "id": "immortalwrt",
-      "repository": "https://github.com/immortalwrt/immortalwrt.git",
-      "revision": "UNRESOLVED",
+      "id": "immortalwrt-25.12",
+      "file": "sources/immortalwrt-25.12.yml",
       "config_layers": [
         "configs/distributions/immortalwrt.config"
       ],
@@ -36,11 +34,25 @@
     },
     {
       "id": "immortalwrt-mt798x",
-      "repository": "https://github.com/hanwckf/immortalwrt-mt798x",
-      "revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "file": "sources/immortalwrt-mt798x.yml",
       "config_layers": [],
       "feed_layers": []
+    },
+    {
+      "id": "immortalwrt-mt798x-6.6-tr3000",
+      "file": "sources/immortalwrt-mt798x-6.6-tr3000.yml",
+      "config_layers": [],
+      "feed_layers": []
+    },
+    {
+      "id": "openwrt-24.10",
+      "file": "sources/openwrt-24.10.yml",
+      "config_layers": [
+        "configs/distributions/openwrt.config"
+      ],
+      "feed_layers": [
+        "feeds/openwrt.conf"
+      ]
     }
   ]
 }
-

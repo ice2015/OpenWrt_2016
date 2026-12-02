@@ -1,0 +1,38 @@
+# OpenWrt 24.10 — the upstream alternative of the V2 catalog.
+#
+# The primary source of this repository is ImmortalWrt. OpenWrt is registered
+# so that a device can be built against the unmodified upstream tree, for
+# example to compare a profile or a package set. The feeds are the GitHub
+# mirrors of the git.openwrt.org feeds that feeds.conf.default names.
+id: openwrt-24.10
+display_name: OpenWrt 24.10
+distribution: openwrt
+status: pinned
+repository: https://github.com/openwrt/openwrt.git
+branch: openwrt-24.10
+revision: 34fa4b1af5a30d3a789f07078b91e23e78dad622
+revision_date: 2026-10-29T20:36:30Z
+kernel: "6.6"
+feeds:
+  packages:
+    repository: https://github.com/openwrt/packages.git
+    branch: openwrt-24.10
+    revision: 079b8812c32aa23f2f4855f896a46a0a1e928611
+    revision_date: 2026-11-29T21:03:43Z
+  luci:
+    repository: https://github.com/openwrt/luci.git
+    branch: openwrt-24.10
+    revision: aa4865e8e6472d6ba68e541688065fc2235bbd83
+    revision_date: 2026-10-28T19:33:58Z
+  routing:
+    repository: https://github.com/openwrt/routing.git
+    branch: openwrt-24.10
+    revision: 6310a34d521da859ad577ab734afef85304c25d8
+    revision_date: 2026-11-23T00:53:26Z
+  telephony:
+    repository: https://github.com/openwrt/telephony.git
+    branch: openwrt-24.10
+    revision: 695f4f4a733dfaf10922d24bf9dbdfd509b8a6d4
+    revision_date: 2026-10-27T16:08:10Z
+notes:
+  - The revisions were read from the GitHub mirrors of the git.openwrt.org feeds on 2026-12-01.

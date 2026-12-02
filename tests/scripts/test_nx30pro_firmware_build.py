@@ -25,6 +25,11 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+import yamlmin  # noqa: E402  (the repository tools are imported by path)
+
 BUILD_DIR = ROOT / "devices" / "nx30pro" / "build"
 HELPER = BUILD_DIR / "firmware_lock.py"
 BUILD_SCRIPT = BUILD_DIR / "build.sh"
@@ -1795,19 +1800,15 @@ class Nx30ProFirmwareArtifactTests(unittest.TestCase):
         self.assertEqual(262144, artifacts[0]["size"])
         self.assertEqual(["h3c,nx30pro"], artifacts[1]["supported_devices"])
 
-    def test_the_locked_patterns_are_the_manifest_patterns(self):
-        manifest = json.loads(
-            (ROOT / "manifests" / "devices" / "nx30pro.json").read_text(
-                encoding="utf-8"
-            )
-        )
+    def test_the_locked_patterns_are_the_descriptor_patterns(self):
+        descriptor = yamlmin.load(ROOT / "devices" / "nx30pro" / "device.yml")
         roles = self.helper.artifact_roles(self.lock)
         self.assertEqual(
             sorted(
                 "bin/targets/mediatek/mt7981/" + roles[role]["pattern"]
                 for role in roles
             ),
-            sorted(manifest["artifact_patterns"]),
+            sorted(descriptor["artifact_patterns"]),
         )
 
     def test_a_missing_factory_image_is_refused(self):

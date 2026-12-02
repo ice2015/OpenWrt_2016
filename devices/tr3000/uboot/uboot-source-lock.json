@@ -1,0 +1,67 @@
+{
+  "schema": 2,
+  "device": "tr3000",
+  "product": "Cudy TR3000 v1",
+  "purpose": "DHCP U-Boot with the 128 MiB multi layout for the TR3000 Lite and Full firmware",
+  "status": "source-locked-verified-on-hardware",
+  "status_note": "The boot loader of this device was installed and verified on hardware in November 2026. That fact covers this boot loader only; it says nothing about any other boot loader image.",
+  "source": {
+    "repository": "https://github.com/weekdaycare/bl-mt798x-dhcpd.git",
+    "commit": "f6b361ed80012244b1ed33be1b5080b4d65e83fb",
+    "commit_date": "2026-03-05T03:52:27Z",
+    "version": "2025",
+    "build_entry": "build.sh",
+    "commit_ref_note": "The commit is pinned; the ref name is informational only and is never used to select a build."
+  },
+  "build_env": {
+    "SOC": "mt7981",
+    "BOARD": "cudy_tr3000-v1",
+    "VERSION": "2025",
+    "MULTI_LAYOUT": "1",
+    "SILENT": "Y"
+  },
+  "build_env_notes": {
+    "MULTI_LAYOUT": "MULTI_LAYOUT=1 selects configs/mt7981_cudy_tr3000-v1_multi_layout_defconfig, which enables the default, 112m and 122m layouts of the boot loader.",
+    "SILENT": "SILENT=Y answers the interactive fallback prompts of build.sh."
+  },
+  "layouts": {
+    "entries": {
+      "default": {
+        "mtdparts": "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),256k(bdinfo),2048k(fip),65536k(ubi)",
+        "ubi_kib": 65536
+      },
+      "112m": {
+        "mtdparts": "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),256k(bdinfo),2048k(fip),114688k(ubi)",
+        "ubi_kib": 114688
+      },
+      "122m": {
+        "mtdparts": "nmbm0:1024k(bl2),512k(u-boot-env),2048k(Factory),256k(bdinfo),2048k(fip),125184k(ubi)",
+        "ubi_kib": 125184
+      }
+    },
+    "selected_by_firmware": "112m",
+    "evidence": "The mtdparts strings are the fixed-partition node of the boot loader device tree uboot-mtk-20250711/arch/arm/dts/mt7981-cudy-tr3000-v1.dts at the pinned commit.",
+    "address_space": "nmbm-logical"
+  },
+  "artifacts": [
+    {
+      "role": "bl2",
+      "pattern": "bl2-mt7981_cudy_tr3000-v1_2025*.bin",
+      "purpose": "Boot preloader image. Its exact flash target has to be identified from the verified partition map of the installed hardware."
+    },
+    {
+      "role": "fip",
+      "pattern": "fip-mt7981_cudy_tr3000-v1_2025*-multi-layout*.bin",
+      "purpose": "U-Boot and FIP image. Its exact flash target has to be identified from the verified partition map of the installed hardware."
+    }
+  ],
+  "artifact_notes": [
+    "This build emits no standalone recovery image. BL2 and FIP must not be renamed as a recovery image.",
+    "The boot loader images are not firmware sysupgrade images and are not interchangeable with them."
+  ],
+  "flash_boundary": "No script of this repository writes a boot loader to a device. The installation procedure is documented in devices/tr3000/uboot/README.md and devices/tr3000/uboot/flashing-record.md.",
+  "notes": [
+    "The 256 MiB target is not built. A 256 MiB boot loader does not fit this device.",
+    "The workflow pins the same commit in .github/workflows/build-uboot.yml; a test keeps both in step."
+  ]
+}

@@ -9,5 +9,9 @@ if [[ "${1:-}" == "--help" ]]; then
   exit 0
 fi
 (($# == 0)) || die "unexpected argument: $1"
-manifest validate
 
+# The manifest catalog joins the source versions and the device descriptors.
+# Validating the three parts separately keeps the failure message precise.
+"$PYTHON_BIN" "$PROJECT_ROOT/tools/source_catalog.py" --root "$PROJECT_ROOT" validate
+"$PYTHON_BIN" "$PROJECT_ROOT/tools/device_catalog.py" --root "$PROJECT_ROOT" validate
+manifest validate

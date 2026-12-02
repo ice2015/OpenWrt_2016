@@ -2,15 +2,22 @@
   "schema_version": 1,
   "id": "x86-64",
   "display_name": "x86_64",
-  "supported_distributions": ["openwrt", "immortalwrt"],
+  "supported_distributions": [
+    "immortalwrt-24.10",
+    "immortalwrt-25.12",
+    "openwrt-24.10"
+  ],
   "target": "UNRESOLVED",
   "subtarget": "UNRESOLVED",
   "profile": "UNRESOLVED",
-  "config_layers": ["configs/devices/x86-64.config"],
+  "config_layers": [
+    "configs/devices/x86-64.config"
+  ],
   "feed_layers": [],
   "patch_layers": [],
   "overlay_layers": [],
   "artifact_patterns": [],
-  "notes": ["Select the image and filesystem policy before enabling builds."]
+  "notes": [
+    "Select the image and filesystem policy before enabling builds."
+  ]
 }
-

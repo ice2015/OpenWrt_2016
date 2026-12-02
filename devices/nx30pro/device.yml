@@ -1,0 +1,89 @@
+# H3C Magic NX30 Pro — the 112 MiB NMBM device.
+#
+# The descriptor is the single description of this device: the build wiring,
+# the partition contract and how far the device has been verified. The
+# revision, the feeds and the package table live in the device source lock,
+# which the source catalog points at.
+schema_version: 1
+id: nx30pro
+display_name: H3C Magic NX30 Pro
+soc: MT7981
+status: candidate
+target: mediatek
+subtarget: mt7981
+profile: h3c_nx30pro_112M
+source: immortalwrt-mt798x
+layers:
+  config_layers:
+    - devices/nx30pro/config.config
+  feed_layers:
+    - devices/nx30pro/feeds.conf
+  patch_layers:
+    - devices/nx30pro/patches
+  overlay_layers:
+    - devices/nx30pro/files
+variants:
+  - id: full
+    display_name: Full (112 MiB)
+    package_set: full
+    status: candidate
+    notes:
+      - The firmware was compiled in GitHub Actions run 46330694856. It was not verified on hardware.
+uboot:
+  mode: built
+  lock: devices/nx30pro/uboot/uboot-source-lock.json
+  script: devices/nx30pro/build/build-uboot.sh
+  layouts:
+    - immortalwrt-112m
+  notes:
+    - The boot loader is built from a second locked source and uses the same partition contract.
+partition_contract:
+  address_space: nmbm-logical
+  unit: bytes
+  complete: true
+  note: The contract is the NMBM layout of the 112 MiB profile. It is not a physical NAND address map.
+  partitions:
+    - label: BL2
+      offset: 0
+      size: 1048576
+    - label: u-boot-env
+      offset: 1048576
+      size: 524288
+    - label: Factory
+      offset: 1572864
+      size: 2097152
+    - label: FIP
+      offset: 3670016
+      size: 2097152
+    - label: ubi
+      offset: 5767168
+      size: 117440512
+image:
+  image_size_kib: 114688
+  blocksize: 128k
+  pagesize: 2048
+  roles:
+    - id: factory
+      suffix: factory.bin
+      rule: "append-ubi | check-size $$$$(IMAGE_SIZE)"
+      purpose: Raw UBI image of the 112 MiB ubi partition, refused by check-size when it exceeds the 114688k image limit.
+    - id: sysupgrade
+      suffix: sysupgrade.bin
+      rule: "sysupgrade-tar | append-metadata"
+      purpose: Sysupgrade tar archive with appended metadata for the LuCI upgrade page and the sysupgrade command; not a boot loader image and not interchangeable with the factory image.
+build:
+  driver: device-specific
+  script: devices/nx30pro/build/build.sh
+artifact_patterns:
+  - bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-*factory.bin
+  - bin/targets/mediatek/mt7981/*h3c_nx30pro_112M-*sysupgrade.bin
+docs:
+  - devices/nx30pro/docs/BUILD.md
+  - devices/nx30pro/docs/FLASH.md
+  - devices/nx30pro/docs/RECOVERY.md
+  - devices/nx30pro/docs/TEST-REPORT.md
+  - devices/nx30pro/docs/UBOOT-BUILD.md
+notes:
+  - The 112 MiB profile is a device port. It is not part of the pinned upstream commit and exists only as devices/nx30pro/patches/0001-mediatek-add-nx30pro-112m-profile.patch.
+  - The official ImmortalWrt 24.10 and 25.12 trees define the NX30 Pro NMBM profile with a 64 MiB ubi partition. That is a different contract and must not be mixed with this one.
+  - The WAN MAC is a deployment value in /etc/nx30pro/wan-mac and is never part of the image.

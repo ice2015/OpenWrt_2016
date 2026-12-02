@@ -1,0 +1,15 @@
+# The MT798x fork that carries the NX30 Pro 112 MiB profile.
+#
+# The revision, the kernel series and the four feeds are not written here: the
+# device source lock already holds them and stays the only place that is
+# edited. This file only registers the fork in the source catalog, so the
+# catalog and the device can never disagree about a commit.
+id: immortalwrt-mt798x
+display_name: ImmortalWrt MT798x (hanwckf fork)
+distribution: immortalwrt-mt798x
+status: pinned
+lock: devices/nx30pro/source-lock.json
+notes:
+  - The fork keeps the openwrt-21.02 generation and Linux 5.4. It is the only source that defines the h3c_nx30pro_112M profile with a 112 MiB ubi partition.
+  - The boot loader of the same partition contract is built from a second lock, devices/nx30pro/uboot/uboot-source-lock.json.
+  - The official ImmortalWrt 24.10 and 25.12 trees define the NX30 Pro NMBM profile with a 64 MiB ubi partition; that layout is a different contract and must not be mixed with this one.

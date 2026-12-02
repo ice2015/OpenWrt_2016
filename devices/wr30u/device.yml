@@ -1,0 +1,52 @@
+# Xiaomi Mi Router WR30U — an extension slot, not a buildable target yet.
+#
+# Nothing of this device has been compiled or verified. The values below come
+# from the upstream ImmortalWrt 24.10 device tree, which is the only place
+# they were read from; the device own boot chain layout still has to be
+# confirmed before a build may start.
+schema_version: 1
+id: wr30u
+display_name: Xiaomi Mi Router WR30U
+soc: MT7981B
+status: planned
+target: mediatek
+subtarget: filogic
+profile: xiaomi_mi-router-wr30u-ubootmod
+source: immortalwrt-24.10
+layers:
+  config_layers:
+    - devices/wr30u/config.config
+variants:
+  - id: full
+    display_name: Full
+    package_set: full
+    status: planned
+uboot:
+  mode: external
+  script: devices/wr30u/build/build-uboot.sh
+  layouts:
+    - ubootmod
+  notes:
+    - The hanwckf boot loader support is reserved. Nothing is built and no layout is verified.
+partition_contract:
+  address_space: nmbm-logical
+  unit: bytes
+  complete: false
+  note: Only the kernel visible ubi partition of the upstream ubootmod device tree is known. The complete boot chain layout comes from the boot loader mtdparts and is still to be verified.
+  partitions:
+    - label: ubi
+      offset: 6291456
+      size: 117440512
+image:
+  image_size_kib: 114688
+  roles:
+    - sysupgrade
+build:
+  driver: generic
+artifact_patterns:
+  - bin/targets/mediatek/filogic/*xiaomi_mi-router-wr30u-ubootmod*sysupgrade*
+docs:
+  - docs/adding-a-device.md
+notes:
+  - The upstream ubootmod profile already carries a 112 MiB ubi partition. The evaluation of that layout on real hardware is the next step, not an assumption.
+  - The device stays planned until its own source lock, partition contract and image size are verified.

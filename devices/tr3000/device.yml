@@ -1,0 +1,93 @@
+# Cudy TR3000 v1 — the device with the verified Lite and Full variants.
+#
+# The Lite and the Full variant were verified on hardware in November 2026.
+# The source revision and the feed lock are registered in the source catalog;
+# the variant seeds, overlays and packages stay in this directory.
+schema_version: 1
+id: tr3000
+display_name: Cudy TR3000 v1
+soc: MT7981B
+status: verified
+target: mediatek
+subtarget: filogic
+profile: cudy_tr3000-v1-ubootmod
+source: immortalwrt-mt798x-6.6-tr3000
+layers:
+  config_layers:
+    - devices/tr3000/config.config
+variants:
+  - id: lite
+    display_name: Lite (工业/接入段)
+    package_set: lite
+    status: verified
+    layers:
+      config_layers:
+        - devices/tr3000/lite/config.seed
+      patch_layers:
+        - devices/tr3000/lite/patches
+      overlay_layers:
+        - devices/tr3000/lite/files
+    notes:
+      - Verified on hardware. The build produces the 112 MiB U-Boot Mod layout.
+  - id: full
+    display_name: Full (家用路由)
+    package_set: full
+    status: verified
+    layers:
+      config_layers:
+        - devices/tr3000/full/config.seed
+      overlay_layers:
+        - devices/tr3000/full/files
+    notes:
+      - Verified on hardware as a home router with the tunnel services disabled by default.
+uboot:
+  mode: built
+  lock: devices/tr3000/uboot/uboot-source-lock.json
+  script: devices/tr3000/build/build-uboot.sh
+  layouts:
+    - 112m
+  notes:
+    - The boot loader is built from the weekdaycare/bl-mt798x-dhcpd project at a pinned commit and is never written by the firmware workflow.
+partition_contract:
+  address_space: nmbm-logical
+  unit: bytes
+  complete: true
+  note: The 112m layout of the upstream boot loader device tree. It is not a physical NAND address map.
+  partitions:
+    - label: bl2
+      offset: 0
+      size: 1048576
+    - label: u-boot-env
+      offset: 1048576
+      size: 524288
+    - label: Factory
+      offset: 1572864
+      size: 2097152
+    - label: bdinfo
+      offset: 3670016
+      size: 262144
+    - label: fip
+      offset: 3932160
+      size: 2097152
+    - label: ubi
+      offset: 6029312
+      size: 117440512
+image:
+  image_size_kib: 114688
+  roles:
+    - sysupgrade
+  blocksize: 128k
+  pagesize: 2048
+build:
+  driver: device-specific
+  script: devices/tr3000/build/build-lite.sh
+artifact_patterns:
+  - bin/targets/mediatek/filogic/*cudy_tr3000-v1-ubootmod*sysupgrade*
+docs:
+  - devices/tr3000/lite/README.md
+  - devices/tr3000/full/README.md
+  - devices/tr3000/uboot/README.md
+  - devices/tr3000/docs/TEST-PLAN.md
+notes:
+  - The Lite and the Full variant share the source revision and the feed lock; the seeds and the overlays differ.
+  - The Lite and the Full build scripts stay separate so that a change of one variant cannot silently change the other.

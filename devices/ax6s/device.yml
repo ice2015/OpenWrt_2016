@@ -1,0 +1,79 @@
+# Xiaomi Redmi AX6S (RB03) — an extension slot, not a buildable target yet.
+#
+# The partition table below is the upstream fixed partition layout of the
+# device tree, read from the pinned ImmortalWrt 24.10 tree. The device specific
+# boot loader and the image size of the chosen package set are still open.
+schema_version: 1
+id: ax6s
+display_name: Xiaomi Redmi AX6S (RB03)
+soc: MT7622
+status: planned
+target: mediatek
+subtarget: mt7622
+profile: xiaomi_redmi-router-ax6s
+source: immortalwrt-24.10
+layers:
+  config_layers:
+    - devices/ax6s/config.config
+variants:
+  - id: full
+    display_name: Full
+    package_set: full
+    status: planned
+uboot:
+  mode: external
+  layouts:
+    - stock
+  notes:
+    - The device keeps its own boot loader. No boot loader is built by this repository.
+partition_contract:
+  address_space: physical
+  unit: bytes
+  complete: true
+  note: The upstream fixed partition layout. This device does not use NMBM, so the offsets are the real flash offsets.
+  partitions:
+    - label: Preloader
+      offset: 0
+      size: 524288
+    - label: ATF
+      offset: 524288
+      size: 262144
+    - label: u-boot
+      offset: 786432
+      size: 524288
+    - label: u-boot-env
+      offset: 1310720
+      size: 262144
+    - label: bdata
+      offset: 1572864
+      size: 262144
+    - label: factory
+      offset: 1835008
+      size: 524288
+    - label: crash
+      offset: 2359296
+      size: 262144
+    - label: crash_log
+      offset: 2621440
+      size: 262144
+    - label: ubi-loader
+      offset: 2883584
+      size: 524288
+    - label: ubi
+      offset: 3407872
+      size: 120586240
+image:
+  image_size_kib: 115200
+  roles:
+    - factory
+    - sysupgrade
+build:
+  driver: generic
+artifact_patterns:
+  - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*factory.bin
+  - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*sysupgrade.bin
+docs:
+  - docs/adding-a-device.md
+notes:
+  - The image size of 115200 KiB is derived from the 0x7280000 ubi partition of the upstream device tree and still has to be confirmed against a real build.
+  - The device stays planned until its own source lock and image size are verified.

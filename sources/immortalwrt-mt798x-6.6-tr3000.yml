@@ -1,0 +1,19 @@
+# The MT798x 6.6 tree that the TR3000 Lite and Full builds use.
+#
+# The source revision and the kernel series are pinned here. The four feeds
+# are not repeated: the device feed lock is the single place that names them,
+# so the catalog and the device build can never disagree about a feed commit.
+id: immortalwrt-mt798x-6.6-tr3000
+display_name: ImmortalWrt MT798x 6.6 (TR3000 base)
+distribution: immortalwrt-mt798x-6.6
+status: pinned
+repository: https://github.com/padavanonly/immortalwrt-mt798x-6.6.git
+branch: openwrt-24.10-6.6
+revision: ec9ef10efc65da1e6d1de4e2c043c0e13d08eed8
+revision_date: 2026-07-23T05:34:57Z
+kernel: "6.6"
+feeds_lock: devices/tr3000/lite/feeds.lock
+notes:
+  - The build clones this revision and checks out the pinned commit; the branch name is only kept for traceability.
+  - The overlay project weekdaycare/immortalwrt-mt7981-cudy-tr3000 at commit cc777dfa3c1964518ddb2c310e8570830b11e954 supplies config/128muboot.config and the 112 MiB U-Boot Mod layout.
+  - The Lite and Full variants of the TR3000 share this source and this feed lock.

@@ -18,7 +18,7 @@ class ManifestTests(unittest.TestCase):
         catalog = load_catalog(ROOT)
 
         self.assertEqual(
-            {"tr3000", "x86-64", "raspberry-pi", "nx30pro"},
+            {"tr3000", "x86-64", "raspberry-pi", "nx30pro", "wr30u", "ax6s"},
             {device.id for device in catalog.devices},
         )
         self.assertEqual([], validate_catalog(catalog, ROOT))
@@ -30,16 +30,32 @@ class ManifestTests(unittest.TestCase):
 
         self.assertEqual(
             [
-                ("immortalwrt", "raspberry-pi"),
-                ("immortalwrt", "tr3000"),
-                ("immortalwrt", "x86-64"),
+                ("immortalwrt-24.10", "ax6s"),
+                ("immortalwrt-24.10", "raspberry-pi"),
+                ("immortalwrt-24.10", "wr30u"),
+                ("immortalwrt-24.10", "x86-64"),
+                ("immortalwrt-25.12", "raspberry-pi"),
+                ("immortalwrt-25.12", "x86-64"),
                 ("immortalwrt-mt798x", "nx30pro"),
-                ("openwrt", "raspberry-pi"),
-                ("openwrt", "tr3000"),
-                ("openwrt", "x86-64"),
+                ("immortalwrt-mt798x-6.6-tr3000", "tr3000"),
+                ("openwrt-24.10", "raspberry-pi"),
+                ("openwrt-24.10", "x86-64"),
             ],
             pairs,
         )
+
+    def test_a_planned_device_is_not_build_ready(self) -> None:
+        catalog = load_catalog(ROOT)
+
+        targets = {
+            (target.distribution_id, target.device_id): target
+            for target in list_targets(catalog)
+        }
+
+        for device_id in ("ax6s", "wr30u"):
+            target = targets[("immortalwrt-24.10", device_id)]
+            self.assertFalse(target.build_ready, device_id)
+            self.assertIn("device status is planned", target.unresolved)
 
     def test_invalid_json_raises_manifest_error(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -26,11 +26,9 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("UNRESOLVED", text)
         self.assertIn("h3c_nx30pro_112M", text)
         self.assertIn("候选", text)
-        self.assertTrue((ROOT / "manifests/devices/nx30pro.json").exists())
-        manifest = json.loads(
-            (ROOT / "manifests/devices/nx30pro.json").read_text(encoding="utf-8")
-        )
-        self.assertEqual(["immortalwrt-mt798x"], manifest["supported_distributions"])
+        descriptor = ROOT / "devices/nx30pro/device.yml"
+        self.assertTrue(descriptor.exists())
+        self.assertIn("immortalwrt-mt798x", descriptor.read_text(encoding="utf-8"))
 
     def test_device_index_documents_existing_variants(self):
         index = (ROOT / "devices/README.md").read_text(encoding="utf-8")
@@ -375,6 +373,8 @@ const ok = data => ({code: 0, stdout: JSON.stringify(data), stderr: ''});
         self.assertFalse((ROOT / "devices/tr3000/shared/files/etc/config/tr3000-lite").exists())
         for manifest in (ROOT / "manifests/devices").glob("*.json"):
             self.assertNotIn("tr3000-lite", manifest.read_text(encoding="utf-8"))
+        for descriptor in (ROOT / "devices").glob("*/device.yml"):
+            self.assertNotIn("tr3000-lite", descriptor.read_text(encoding="utf-8"))
 
     def test_lite_overlay_ships_reachable_access_segment(self) -> None:
         network = (ROOT / "devices/tr3000/lite/files/etc/config/network").read_text(encoding="utf-8")

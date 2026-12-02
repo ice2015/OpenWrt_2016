@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""Load, validate, list, and resolve firmware build manifests."""
+"""Load, validate, list, and resolve firmware build manifests.
+
+The V2 catalog has three parts that this module joins:
+
+* ``sources/<id>.yml`` — one pinned source version each (see ``tools/sources.py``);
+* ``devices/<id>/device.yml`` — one device descriptor each (see ``tools/devices.py``);
+* ``manifests/sources.json`` — the layer wiring that connects the two.
+
+A legacy catalog (``manifests/devices/<id>.json`` and inline revisions in
+``manifests/sources.json``) is still read, so an older device keeps working
+until it is migrated to a descriptor.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +20,12 @@ import json
 from pathlib import Path
 import sys
 from typing import Sequence
+
+try:  # pragma: no cover - import shim for script and package use
+    from tools import device_catalog, source_catalog
+except ImportError:  # pragma: no cover
+    import device_catalog
+    import source_catalog
 
 
 UNRESOLVED = "UNRESOLVED"
@@ -28,6 +45,9 @@ class Source:
     feed_layers: tuple[str, ...] = ()
     patch_layers: tuple[str, ...] = ()
     overlay_layers: tuple[str, ...] = ()
+    file: str = ""
+    kernel: str = ""
+    status: str = ""
 
 
 @dataclass(frozen=True)
@@ -44,6 +64,9 @@ class Device:
     overlay_layers: tuple[str, ...] = ()
     artifact_patterns: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
+    status: str = ""
+    variants: tuple[str, ...] = ()
+    path: str = ""
 
 
 @dataclass(frozen=True)
@@ -95,6 +118,7 @@ def _source(value: dict, path: Path) -> Source:
         repository=_required_string(value, "repository", path),
         revision=_required_string(value, "revision", path),
         **{field: _strings(value.get(field, []), field, path) for field in LAYER_FIELDS},
+        file=value.get("file", "") if isinstance(value.get("file"), str) else "",
     )
 
 
@@ -112,11 +136,33 @@ def _device(value: dict, path: Path) -> Device:
     )
 
 
+def _descriptor_device(profile: device_catalog.DeviceProfile) -> Device:
+    """Turn a V2 device descriptor into a catalog entry."""
+    return Device(
+        id=profile.id,
+        display_name=profile.display_name,
+        supported_distributions=(profile.source,) if profile.source else (),
+        target=profile.target,
+        subtarget=profile.subtarget,
+        profile=profile.profile,
+        config_layers=profile.layers.get("config_layers", ()),
+        feed_layers=profile.layers.get("feed_layers", ()),
+        patch_layers=profile.layers.get("patch_layers", ()),
+        overlay_layers=profile.layers.get("overlay_layers", ()),
+        artifact_patterns=profile.artifact_patterns,
+        notes=profile.notes,
+        status=profile.status,
+        variants=tuple(variant.id for variant in profile.variants),
+        path=profile.path,
+    )
+
+
 def load_catalog(root: Path) -> Catalog:
     root = root.resolve()
     sources_path = root / "manifests/sources.json"
     sources_value = _read_json(sources_path)
-    if sources_value.get("schema_version") != 1:
+    schema_version = sources_value.get("schema_version")
+    if schema_version not in (1, 2):
         raise ManifestError(f"unsupported schema_version in {sources_path}")
     raw_sources = sources_value.get("sources")
     if not isinstance(raw_sources, list) or not all(isinstance(item, dict) for item in raw_sources):
@@ -129,6 +175,49 @@ def load_catalog(root: Path) -> Catalog:
         for field in LAYER_FIELDS
     }
 
+    sources: list[Source] = []
+    for item in raw_sources:
+        if schema_version == 1:
+            sources.append(_source(item, sources_path))
+            continue
+        identifier = _required_string(item, "id", sources_path)
+        source_file = item.get("file")
+        if not isinstance(source_file, str) or not source_file:
+            raise ManifestError(
+                f"a schema 2 source must name its definition file: {identifier}"
+            )
+        path = (root / source_file).resolve()
+        try:
+            path.relative_to(root)
+        except ValueError as error:
+            raise ManifestError(
+                f"source {identifier} definition escapes the repository: {source_file}"
+            ) from error
+        if not path.is_file():
+            raise ManifestError(f"source {identifier} definition is missing: {source_file}")
+        try:
+            version = source_catalog.load_source(path, root)
+        except source_catalog.SourceError as error:
+            raise ManifestError(str(error)) from error
+        if version.id != identifier:
+            raise ManifestError(
+                f"source {identifier} definition declares the id {version.id}: {source_file}"
+            )
+        sources.append(
+            Source(
+                id=identifier,
+                repository=version.repository,
+                revision=version.revision,
+                config_layers=_strings(item.get("config_layers", []), "config_layers", sources_path),
+                feed_layers=_strings(item.get("feed_layers", []), "feed_layers", sources_path),
+                patch_layers=_strings(item.get("patch_layers", []), "patch_layers", sources_path),
+                overlay_layers=_strings(item.get("overlay_layers", []), "overlay_layers", sources_path),
+                file=source_file,
+                kernel=version.kernel,
+                status=version.status,
+            )
+        )
+
     devices: list[Device] = []
     device_dir = root / "manifests/devices"
     for device_path in sorted(device_dir.glob("*.json")):
@@ -137,8 +226,15 @@ def load_catalog(root: Path) -> Catalog:
             raise ManifestError(f"unsupported schema_version in {device_path}")
         devices.append(_device(device_value, device_path))
 
+    try:
+        profiles = device_catalog.load_catalog(root)
+    except device_catalog.DeviceError as error:
+        raise ManifestError(str(error)) from error
+    for profile in profiles:
+        devices.append(_descriptor_device(profile))
+
     return Catalog(
-        sources=tuple(_source(item, sources_path) for item in raw_sources),
+        sources=tuple(sources),
         devices=tuple(devices),
         common_layers=common_layers,
     )
@@ -207,6 +303,8 @@ def _unresolved(source: Source, device: Device, revision_override: str | None = 
     for field in ("target", "subtarget", "profile"):
         if getattr(device, field) == UNRESOLVED:
             unresolved.append(f"device {field} is UNRESOLVED")
+    if device.status == "planned":
+        unresolved.append("device status is planned")
     return tuple(unresolved)
 
 
@@ -236,6 +334,10 @@ def _resolved_payload(catalog: Catalog, source: Source, device: Device, revision
         "display_name": device.display_name,
         "repository": source.repository,
         "revision": revision or source.revision,
+        "source_file": source.file,
+        "kernel": source.kernel,
+        "device_status": device.status,
+        "variants": list(device.variants),
         "target": device.target,
         "subtarget": device.subtarget,
         "profile": device.profile,

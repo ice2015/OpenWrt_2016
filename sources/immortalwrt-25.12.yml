@@ -1,0 +1,43 @@
+# ImmortalWrt 25.12 — the long term support source of the V2 catalog.
+#
+# The revisions are pinned the same way as in immortalwrt-24.10.yml. A source
+# version is only usable for a device once that device has a locked profile,
+# a partition contract and a verified image size for this kernel series.
+id: immortalwrt-25.12
+display_name: ImmortalWrt 25.12
+distribution: immortalwrt
+status: pinned
+repository: https://github.com/immortalwrt/immortalwrt.git
+branch: openwrt-25.12
+revision: b1088b5661bf257b3e89f8537df906a67b8e7289
+revision_date: 2026-11-24T02:50:07Z
+kernel: "6.12"
+feeds:
+  packages:
+    repository: https://github.com/immortalwrt/packages.git
+    branch: openwrt-25.12
+    revision: 3f37537ae8f410bd300852330a0e540d71c70a95
+    revision_date: 2026-11-24T03:03:49Z
+  luci:
+    repository: https://github.com/immortalwrt/luci.git
+    branch: openwrt-25.12
+    revision: 289da3f6a822befafe96cf2142215219db9f42ae
+    revision_date: 2026-11-24T03:06:35Z
+  routing:
+    repository: https://github.com/openwrt/routing.git
+    branch: openwrt-25.12
+    revision: bfe1c696846e6c5bf69df97d155f639879cf9729
+    revision_date: 2026-11-23T00:53:30Z
+  telephony:
+    repository: https://github.com/openwrt/telephony.git
+    branch: openwrt-25.12
+    revision: c58ec5a6703966dcccb53d0919698c8aba3a9ef5
+    revision_date: 2026-10-27T16:08:14Z
+  video:
+    repository: https://github.com/openwrt/video.git
+    branch: openwrt-25.12
+    revision: 094bf58da6682f895255a35a84349a79dab4bf95
+    revision_date: 2025-11-27T11:18:29Z
+notes:
+  - The feed list follows feeds.conf.default of the pinned commit; 25.12 adds the video feed.
+  - No device of this repository is verified against this kernel series yet, so every device entry that names this source stays a candidate at best.
