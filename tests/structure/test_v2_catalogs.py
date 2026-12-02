@@ -13,11 +13,10 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT / "tools") not in sys.path:
-    sys.path.insert(0, str(ROOT / "tools"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-import source_catalog  # noqa: E402  (the repository tools are imported by path)
-import device_catalog  # noqa: E402
+from tools import device_catalog, source_catalog  # noqa: E402
 
 
 COMMIT = re.compile(r"^[0-9a-f]{40}$")

@@ -19,10 +19,10 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT / "tools") not in sys.path:
-    sys.path.insert(0, str(ROOT / "tools"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-import yamlmin  # noqa: E402  (the repository tools are imported by path)
+from tools import yamlmin  # noqa: E402
 DEVICE = ROOT / "devices" / "nx30pro"
 LOCK = DEVICE / "source-lock.json"
 UBOOT_LOCK = DEVICE / "uboot" / "uboot-source-lock.json"

@@ -6,9 +6,10 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-import yamlmin  # noqa: E402  (the module under test is imported by path)
+from tools import yamlmin  # noqa: E402
 
 
 class YamlSubsetTests(unittest.TestCase):

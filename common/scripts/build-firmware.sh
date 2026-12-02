@@ -336,6 +336,12 @@ print("\n".join(json.load(sys.stdin)["config_layers"]))
 FRAGMENT_ARGS+=("$TARGET_FRAGMENT")
 "$PYTHON_BIN" "$SCRIPT_DIR/config_merge.py" "${FRAGMENT_ARGS[@]}" --output "$SEED"
 
+# OpenWrt package Makefiles (such as uboot-mediatek) pass PATH unquoted to
+# subshells; WSL2 appends Windows paths with spaces and "(x86)", which breaks
+# shell parsing unless filtered out.
+PATH="$("$PYTHON_BIN" -c 'import os; print(":".join(p for p in os.environ.get("PATH", "").split(":") if p and " " not in p and "(" not in p and ")" not in p))')"
+export PATH
+
 cd "$SOURCE_DIR"
 ./scripts/feeds update -a > "$ARTIFACT_DIR/logs/feeds-update.log" 2>&1 ||
   framework_die "the feed update failed"
