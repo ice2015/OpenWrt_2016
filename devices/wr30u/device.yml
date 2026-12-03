@@ -34,7 +34,7 @@ partition_contract:
   address_space: nmbm-logical
   unit: bytes
   complete: true
-  note: Matches layout@1 (immortalwrt-112m) of mt7981-xiaomi-wr30u.dts and mt7981b-xiaomi-mi-router-wr30u-ubootmod.dts.
+  note: Matches layout@1 (immortalwrt-112m) of bl-mt798x-dhcpd mt7981-xiaomi-wr30u.dts (nmbm0). ImmortalWrt 25.12 ubootmod DTS uses raw spi-nand0 without mediatek,nmbm and UBOOTENV_IN_UBI=1; runtime/bad-block alignment remains UNRESOLVED until hardware test.
   partitions:
     - label: bl2
       offset: 0
@@ -79,6 +79,7 @@ artifact_patterns:
   - bin/targets/mediatek/filogic/*xiaomi_mi-router-wr30u-ubootmod*sysupgrade.itb
 docs:
   - docs/adding-a-device.md
+  - devices/wr30u/README.md
 notes:
   - Builds against ImmortalWrt 25.12 (kernel 6.12) via the V2 generic driver with --allow-planned.
   - Not yet verified on hardware; candidate artifacts are never published as stable releases.

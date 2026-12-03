@@ -183,6 +183,7 @@ jobs:
           python3 -m unittest \
             tests.structure.test_v2_catalogs \
             tests.scripts.test_v2_framework \
+            tests.scripts.test_wr30u_uboot_build \
             tests.workflows.test_workflows -v
 
       - name: Restore the compiler and download caches

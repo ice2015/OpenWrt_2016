@@ -7,7 +7,7 @@
 > （`devices/<id>/device.yml`）、公共软件包集（`configs/common/packages/`）、通用构建框架
 > （`common/scripts/`）与统一矩阵工作流（`build-matrix.yml`）都已落地并通过校验。
 > TR3000 的 Lite/Full 已真机验证；NX30 Pro 的 112M 固件与启动链已编译但**未真机验证**；
-> AX6S 与 WR30U 是扩展骨架。**编译成功与真机验证成功分别记录**，见
+> AX6S 与 WR30U 已接入可编译候选定义（未真机验证）。**编译成功与真机验证成功分别记录**，见
 > [`TEST-REPORT.md`](TEST-REPORT.md)。
 
 ## 快速开始

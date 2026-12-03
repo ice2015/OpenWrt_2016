@@ -33,7 +33,8 @@
 | --- | --- | --- |
 | `tools/manifest.py resolve --distribution immortalwrt-25.12 --device wr30u --require-build-ready` | 状态码 0 | 状态码 0 |
 | `tools/manifest.py resolve --distribution immortalwrt-24.10 --device ax6s --require-build-ready` | 状态码 0 | 状态码 0 |
-| `common/scripts/build-firmware.sh --distribution immortalwrt-25.12 --device wr30u --variant full --check-only` | 状态码 0 | 状态码 0 |
+| `common/scripts/build-firmware.sh --source immortalwrt-25.12 --device wr30u --variant full --allow-planned --check-only` | 状态码 0 | 状态码 0 |
+| `devices/wr30u/build/build-uboot.sh --lock devices/wr30u/uboot/uboot-source-lock.json --check-only` | 状态码 0 | 状态码 0 |
 | `common/scripts/build-firmware.sh --device ax6s ... --check-only`（无 `--allow-planned`） | 状态码 3 | 状态码 3，输出 `--allow-planned` |
 
 ## 3. NX30 Pro 112M 候选固件（既有 CI 运行的复核）
@@ -136,7 +137,7 @@
 | 112 MiB 布局的 YAFFS/NMBM 坏块风险 | 未评估 |
 | TR3000 之外的任何设备的真机验证 | 未执行 |
 | 25.12 内核系列上的任何构建 | 未执行 |
-| WR30U 的 112M NMBM 方案评估 | 未开始（构建被门禁阻止） |
+| WR30U 的 112M NMBM 与 `ubootmod` 原始 SPI-NAND 兼容性 | `UNRESOLVED`（`build.ready: true`，尚未真机验证） |
 | 114M 非 NMBM 分区移植 | 本次不实施 |
 
 ## 6. 变更记录

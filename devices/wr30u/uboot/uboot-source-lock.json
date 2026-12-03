@@ -9,6 +9,21 @@
   "atf_tree": "atf-20240117-bacca82a8",
   "uboot_tree": "uboot-mtk-20250711",
   "version": "SP1",
+  "dts_alignment_status": "UNRESOLVED",
+  "dts_alignment_note": "bl-mt798x-dhcpd (VARIANT=default) enables CONFIG_ENABLE_NAND_NMBM=y with nmbm0 and CONFIG_ENV_MTD_NAME=Nvram, whereas ImmortalWrt 25.12 xiaomi_mi-router-wr30u-ubootmod uses raw spi-nand0 without mediatek,nmbm and UBOOTENV_IN_UBI=1 (with KF before ubi and BL2/Factory/FIP casing). Runtime/bad-block compatibility on hardware remains UNRESOLVED until hardware boot verification or alignment.",
+  "patches": [
+    {
+      "path": "devices/wr30u/uboot/patches/0001-wr30u-default-immortalwrt-112m-layout.patch",
+      "sha256": "57b856141c9c23a4ce0fc84c7b29303454e35c21f7f717b828daa64bcd471e72"
+    }
+  ],
+  "defconfig_overrides": [
+    "CONFIG_MTK_DEFAULT_MTD_LAYOUT=\"immortalwrt-112m\"",
+    "# CONFIG_MTK_TELNETD is not set",
+    "# CONFIG_WEBUI_FAILSAFE_CONSOLE is not set",
+    "# CONFIG_WEBUI_FAILSAFE_ENV is not set",
+    "# CONFIG_WEBUI_FAILSAFE_ENV_CUSTOM_ENV is not set"
+  ],
   "board": {
     "name": "xiaomi_wr30u",
     "soc": "mt7981",

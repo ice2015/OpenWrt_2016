@@ -36,7 +36,7 @@ V2 目录把 **“能否编译”** 与 **“是否真机验证”** 明确分�
 | `tr3000` | Cudy TR3000 v1 | `verified`（已真机验证） | `true` | `device-specific` |
 | `nx30pro` | H3C Magic NX30 Pro (112M) | `candidate`（已编译，未真机验证） | `true` | `device-specific` |
 | `ax6s` | Xiaomi Redmi AX6S (RB03) | `planned`（未真机验证） | `true`（需 `--allow-planned`） | `generic` |
-| `wr30u` | Xiaomi Mi Router WR30U | `planned` | `false`（启动链布局未核实，门禁阻止） | `generic` |
+| `wr30u` | Xiaomi Mi Router WR30U | `planned` | `true`（需 `--allow-planned`） | `generic` |
 
 > [!IMPORTANT]
 > **编译成功 ≠ 真机可用。** 未在真机验证的设备产物仅作为候选（`candidate`）或草稿（prerelease draft），不会发布为稳定版。
@@ -53,8 +53,8 @@ V2 目录把 **“能否编译”** 与 **“是否真机验证”** 明确分�
 | --- | --- | --- | --- | --- |
 | `immortalwrt-mt798x-6.6-tr3000` | `padavanonly/immortalwrt-mt798x-6.6` | `6.6` | `pinned` | **TR3000 基线**（Lite/Full 已真机验证）；feeds 来自 `devices/tr3000/lite/feeds.lock` |
 | `immortalwrt-mt798x` | `hanwckf/immortalwrt-mt798x` | `5.4` | `pinned` | **NX30 Pro 112 MiB Fork**；revision 与 feeds 事实源为 `devices/nx30pro/source-lock.json` |
-| `immortalwrt-24.10` | `immortalwrt/immortalwrt` | `6.6` | `pinned` | **V2 主线来源**（AX6S、WR30U 等）；24.10 luci 源不含 Tailscale Web 应用 |
-| `immortalwrt-25.12` | `immortalwrt/immortalwrt` | `6.12` | `pinned` | **长期支持来源**；提供 `luci-app-tailscale-community`（尚无设备完成真机验证） |
+| `immortalwrt-24.10` | `immortalwrt/immortalwrt` | `6.6` | `pinned` | **V2 主线来源**（AX6S）；24.10 luci 源不含 Tailscale Web 应用 |
+| `immortalwrt-25.12` | `immortalwrt/immortalwrt` | `6.12` | `pinned` | **长期支持来源**（WR30U）；提供 `luci-app-tailscale-community`（尚无设备完成真机验证） |
 | `openwrt-24.10` | `openwrt/openwrt` | `6.6` | `pinned` | 上游对照来源 |
 
 查看与校验源码目录：
@@ -258,7 +258,7 @@ bash scripts/build-firmware.sh \
 - **支持变体与源码**：
   - `full` 变体使用 `immortalwrt-25.12`（profile：`xiaomi_mi-router-wr30u-ubootmod`，NMBM 112 MiB `ubi` 布局，`sysupgrade.itb` 上限 `114688 KiB`）。
   - 独立多布局 DHCP U-Boot 由 [`devices/wr30u/build/build-uboot.sh`](devices/wr30u/build/build-uboot.sh) 与 [`devices/wr30u/uboot/uboot-source-lock.json`](devices/wr30u/uboot/uboot-source-lock.json) 驱动（`Yuzhii0718/bl-mt798x-dhcpd` @ `e4cf4dc7`，默认 `immortalwrt-112m`）。
-- **状态**：`planned`（`build.ready: true`，尚未真机刷写验证）。可通过 `common/scripts/build-firmware.sh --distribution immortalwrt-25.12 --device wr30u --variant full` 或 GitHub Actions `Build Matrix` 构建。
+- **状态**：`planned`（`build.ready: true`，尚未真机刷写验证）。可通过 `common/scripts/build-firmware.sh --source immortalwrt-25.12 --device wr30u --variant full --allow-planned`（需指定 `--source-dir`/`--feed-dir`/`--artifact-dir`）或 GitHub Actions `Build Matrix`（`source=immortalwrt-25.12`、`allow_planned=true`）构建。
 
 ---
 
