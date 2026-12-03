@@ -783,6 +783,29 @@ class BuildMatrixWorkflowTests(unittest.TestCase):
         self.assertNotIn("build-uboot.sh \\\n              --source-dir \"$RUNNER_TEMP/matrix-uboot\" \\\n              --artifact-dir \"$GITHUB_WORKSPACE/matrix-artifact\" \\\n              --pinned-revision", self.workflow)
         self.assertIn('devices/tr3000/build/build-${VARIANT}.sh', self.workflow)
         self.assertIn("devices/tr3000/build/build-uboot.sh", self.workflow)
+        self.assertIn("--lock devices/wr30u/uboot/uboot-source-lock.json", self.workflow)
+        self.assertIn("devices/wr30u/build/build-uboot.sh", self.workflow)
+
+        import argparse
+        import sys
+
+        sys.path.insert(0, str(ROOT / "common" / "scripts"))
+        import matrix
+
+        rendered = matrix.build_matrix(
+            argparse.Namespace(
+                root=ROOT,
+                device="wr30u",
+                source="immortalwrt-25.12",
+                variant="full",
+                target="firmware-and-uboot",
+                allow_planned=True,
+            )
+        )
+        targets = {item["target"]: item for item in rendered["include"]}
+        self.assertEqual({"firmware", "uboot"}, set(targets))
+        self.assertEqual("generic", targets["firmware"]["driver"])
+        self.assertEqual("devices/wr30u/build/build-uboot.sh", targets["uboot"]["script"])
 
 
 if __name__ == "__main__":

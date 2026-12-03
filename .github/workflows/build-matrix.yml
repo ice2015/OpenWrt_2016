@@ -272,6 +272,15 @@ jobs:
             sh devices/tr3000/build/build-uboot.sh \
               --source-dir "$RUNNER_TEMP/matrix-uboot" \
               --artifact-dir "$GITHUB_WORKSPACE/matrix-artifact"
+          elif [ "$DEVICE" = "wr30u" ]; then
+            read -r UBOOT_REPO UBOOT_SHA < <(python3 -c 'import json; d = json.load(open("devices/wr30u/uboot/uboot-source-lock.json")); print(d["source_repository"], d["source_commit"])')
+            git clone --filter=blob:none --no-checkout "$UBOOT_REPO" "$RUNNER_TEMP/matrix-uboot"
+            git -C "$RUNNER_TEMP/matrix-uboot" checkout --detach "$UBOOT_SHA"
+            test "$(git -C "$RUNNER_TEMP/matrix-uboot" rev-parse HEAD)" = "$UBOOT_SHA"
+            sh devices/wr30u/build/build-uboot.sh \
+              --lock devices/wr30u/uboot/uboot-source-lock.json \
+              --source-dir "$RUNNER_TEMP/matrix-uboot" \
+              --artifact-dir "$GITHUB_WORKSPACE/matrix-artifact"
           else
             printf 'the device %s does not build a boot loader\n' "$DEVICE" >&2
             exit 1
