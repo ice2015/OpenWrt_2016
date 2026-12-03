@@ -53,8 +53,8 @@ V2 目录把 **“能否编译”** 与 **“是否真机验证”** 明确分�
 | --- | --- | --- | --- | --- |
 | `immortalwrt-mt798x-6.6-tr3000` | `padavanonly/immortalwrt-mt798x-6.6` | `6.6` | `pinned` | **TR3000 基线**（Lite/Full 已真机验证）；feeds 来自 `devices/tr3000/lite/feeds.lock` |
 | `immortalwrt-mt798x` | `hanwckf/immortalwrt-mt798x` | `5.4` | `pinned` | **NX30 Pro 112 MiB Fork**；revision 与 feeds 事实源为 `devices/nx30pro/source-lock.json` |
-| `immortalwrt-24.10` | `immortalwrt/immortalwrt` | `6.6` | `pinned` | **V2 主线来源**（AX6S）；24.10 luci 源不含 Tailscale Web 应用 |
-| `immortalwrt-25.12` | `immortalwrt/immortalwrt` | `6.12` | `pinned` | **长期支持来源**（WR30U）；提供 `luci-app-tailscale-community`（尚无设备完成真机验证） |
+| `immortalwrt-24.10` | `immortalwrt/immortalwrt` | `6.6` | `pinned` | **V2 历史基线来源**；24.10 luci 源不含 Tailscale Web 应用 |
+| `immortalwrt-25.12` | `immortalwrt/immortalwrt` | `6.12` | `pinned` | **长期支持来源**（AX6S、WR30U）；提供 `luci-app-tailscale-community`（尚无设备完成真机验证） |
 | `openwrt-24.10` | `openwrt/openwrt` | `6.6` | `pinned` | 上游对照来源 |
 
 查看与校验源码目录：
@@ -67,7 +67,7 @@ python3 tools/source_catalog.py validate
 
 ### 2.2 版本差异与如何选型
 
-1. **常规新设备（如 AX6S）**：优先选 `immortalwrt-24.10`（6.6 内核，社区软件源完善且已做过包契约核实）；如需测试 6.12 内核及 `luci-app-tailscale-community`，可选 `immortalwrt-25.12`。
+1. **常规新设备**：可按需选择 `immortalwrt-24.10`（6.6 内核）或 `immortalwrt-25.12`（6.12 内核，当前用于 AX6S、WR30U，提供 `luci-app-tailscale-community`）。
 2. **专用闭源/硬件适配 Fork（如 TR3000、NX30 Pro 112M）**：设备描述 `devices/<id>/device.yml` 中的 `source` 字段已绑定专用来源，通用驱动会拒绝跨源混用，防止分区与驱动失配。
 3. **版本差异包层**：通用驱动会自动加载 `configs/common/packages/sources/<source_id>.config`（例如 `immortalwrt-24.10.config` 会显式屏蔽不存在的 `luci-app-tailscale` 符号，`immortalwrt-25.12.config` 则启用 `luci-app-tailscale-community`）。
 
@@ -103,7 +103,7 @@ python3 tools/source_catalog.py validate
 1. **统一矩阵入口**：[`.github/workflows/build-matrix.yml`](.github/workflows/build-matrix.yml)（Workflow 名称：**Build firmware matrix**）
    - 在 GitHub 仓库进入 **Actions → Build firmware matrix → Run workflow**，依次选择：
      - `device`：`tr3000` / `nx30pro` / `ax6s` / `wr30u`
-     - `source`：与设备匹配的源码 ID（如 `ax6s` 选 `immortalwrt-24.10`）
+     - `source`：与设备匹配的源码 ID（如 `ax6s` / `wr30u` 选 `immortalwrt-25.12`）
      - `variant`：如 `lite` 或 `full`
      - `target`：`firmware`（仅固件）、`uboot`（仅启动链）或 `firmware-and-uboot`（两者分别起 Job 编译）
      - `allow_planned`：编译 `ax6s` 等 `planned` 设备时必须勾选 `true`
@@ -229,24 +229,18 @@ sh devices/nx30pro/build/build-uboot.sh \
 ### 4.4 Xiaomi Redmi AX6S（`ax6s`，V2 通用驱动 `generic`）
 
 - **设备描述**：[`devices/ax6s/device.yml`](devices/ax6s/device.yml)
-- **目标架构**：`mediatek/mt7622`，profile `xiaomi_redmi-router-ax6s`
-- **U-Boot 说明**：`uboot.mode: external`，沿用设备自带引导器（`ubi-loader`），**本仓库不单独编译 AX6S U-Boot**。
-- **分区与镜像契约**：物理固定分区布局，`ubi` 分区 `0x7280000`（`120,061,952 B` = `117,248 KiB`）；`sysupgrade.itb` 上限 `117,248 KiB`，`factory.bin`（前置 512 KiB `ubi-loader`）上限 `117,760 KiB`。
+- **说明文档**：[`devices/ax6s/README.md`](devices/ax6s/README.md)
+- **目标架构**：`mediatek/mt7622`，profile `xiaomi_redmi-router-ax6s`，源码 `immortalwrt-25.12`（`full` 变体）
+- **U-Boot 说明**：`uboot.mode: external`，原厂 `Preloader` / `ATF` / 主 `u-boot` 保持不变；ImmortalWrt 25.12 源码树内 `uboot-mediatek` 直接构建二级链式引导 `ubi-loader.itb`（上限 `512 KiB`），**本仓库不单独维护外部 U-Boot 源码锁**。
+- **分区与镜像契约**：10 分区 `physical` 固定布局，`ubi-loader` 分区 `524,288 B`（`512 KiB`），`ubi` 分区 `0x7280000`（`120,061,952 B` = `117,248 KiB`）；`sysupgrade.itb` 上限 `117,248 KiB`，`factory.bin`（前置 `512 KiB` `ubi-loader`）上限 `117,760 KiB`，`ubi-loader.itb` 上限 `512 KiB`。
 
 ```sh
 # 1. 解析构建计划（不下载、不编译；因 status=planned 必须显式传 --allow-planned）
-bash scripts/build-firmware.sh \
-  --device ax6s --source immortalwrt-24.10 --variant full \
-  --allow-planned --check-only
+bash common/scripts/build-firmware.sh --source immortalwrt-25.12 --device ax6s --variant full --allow-planned --check-only
 
 # 2. 执行完整构建（8 阶段：门禁 → 源码/feeds → 补丁 → 配置审计 → 下载 → 编译 → 镜像契约校验 → build-report.json）
-bash scripts/build-firmware.sh \
-  --device ax6s --source immortalwrt-24.10 --variant full \
-  --allow-planned \
-  --source-dir work/ax6s-source \
-  --feed-dir work/ax6s-feeds \
-  --artifact-dir output/ax6s-build \
-  --jobs 12
+bash common/scripts/build-firmware.sh --source immortalwrt-25.12 --device ax6s --variant full --allow-planned \
+  --source-dir <source-dir> --feed-dir <feed-dir> --artifact-dir <artifact-dir>
 ```
 
 ---

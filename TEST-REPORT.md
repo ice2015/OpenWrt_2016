@@ -1,6 +1,6 @@
 # TEST-REPORT — V2 多设备自编译工程
 
-> 更新日期：2026-12-01。本文件只记录**实际发生**的验证。
+> 更新日期：2026-12-03。本文件只记录**实际发生**的验证。
 > 计划中的步骤不写进结论；没有 run ID 与产物哈希的构建不写成一次成功的构建；
 > **编译通过**与**真机验证通过**分别记录。
 
@@ -13,7 +13,8 @@
 | TR3000 | DHCP U-Boot | `weekdaycare/bl-mt798x-dhcpd` | 通过 | **通过** | 见 `devices/tr3000/uboot/flashing-record.md` |
 | NX30 Pro | Full 112M | `immortalwrt-mt798x` @ `740103d6` | 通过 | 未授权 | run `46330694856`，见第 3 节 |
 | NX30 Pro | U-Boot SP1 | `Yuzhii0718/bl-mt798x-dhcpd` @ `e4cf4dc7` | 通过 | 未授权 | run `46096386417` |
-| AX6S | Full | `immortalwrt-24.10` @ `2e13223a` | 通过 | 未授权 | 本地构建，见第 4 节 |
+| AX6S | Full（历史，2026-12-02） | `immortalwrt-24.10` @ `2e13223a` | 通过 | 未授权 | 历史本地构建，见第 4 节 |
+| AX6S | Full + ubi-loader | `immortalwrt-25.12` | 待 CI/本地实编 | 未授权 | `build.ready: true`，check-only 与 resolve 通过 |
 | WR30U | Full 112M | `immortalwrt-25.12` | 待 CI/本地实编 | 未授权 | `build.ready: true`，check-only 通过 |
 | WR30U | U-Boot (`immortalwrt-112m`) | `Yuzhii0718/bl-mt798x-dhcpd` @ `e4cf4dc7` | 待 CI/本地实编 | 未授权 | 独立构建脚本与锁文件就绪 |
 
@@ -32,7 +33,8 @@
 | 命令 | 期望 | 实测 |
 | --- | --- | --- |
 | `tools/manifest.py resolve --distribution immortalwrt-25.12 --device wr30u --require-build-ready` | 状态码 0 | 状态码 0 |
-| `tools/manifest.py resolve --distribution immortalwrt-24.10 --device ax6s --require-build-ready` | 状态码 0 | 状态码 0 |
+| `tools/manifest.py resolve --distribution immortalwrt-25.12 --device ax6s --require-build-ready` | 状态码 0 | 状态码 0 |
+| `common/scripts/build-firmware.sh --source immortalwrt-25.12 --device ax6s --variant full --allow-planned --check-only` | 状态码 0 | 状态码 0 |
 | `common/scripts/build-firmware.sh --source immortalwrt-25.12 --device wr30u --variant full --allow-planned --check-only` | 状态码 0 | 状态码 0 |
 | `devices/wr30u/build/build-uboot.sh --lock devices/wr30u/uboot/uboot-source-lock.json --check-only` | 状态码 0 | 状态码 0 |
 | `common/scripts/build-firmware.sh --device ax6s ... --check-only`（无 `--allow-planned`） | 状态码 3 | 状态码 3，输出 `--allow-planned` |
@@ -79,7 +81,10 @@
 该运行在 `codex/nx30pro-firmware-build` @ `dc12477` 上完成，属于本次 V2 工作
 之前的既有成果，本次只做记录，不重复构建。
 
-## 4. AX6S 通用构建驱动的端到端验证
+## 4. AX6S 通用构建驱动的端到端验证（历史记录：2026-12-02，`immortalwrt-24.10`）
+
+> [!NOTE]
+> 以下第 4 节为 **2026-12-02 历史记录**（基于 `immortalwrt-24.10`）。当前 `devices/ax6s/device.yml` 已切换为 `immortalwrt-25.12`（含树内 `ubi-loader.itb` 角色），`immortalwrt-25.12` 实编尚待执行。
 
 本次工作在 Linux 本地（16 核、928 GB 可用空间）用通用驱动
 `common/scripts/build-firmware.sh` 构建了 AX6S 候选固件，用来验证 V2 框架
@@ -146,3 +151,4 @@
 | --- | --- |
 | 2026-12-01 | 建立本文件；记录 V2 目录的静态验证、既有 NX30 Pro CI 产物的本地复核、AX6S 通用驱动的端到端构建 |
 | 2026-12-02 | 补记 AX6S 本地端到端构建完成产物、校验和与分区/镜像契约验证结果 |
+| 2026-12-03 | AX6S 切换至 `immortalwrt-25.12`（含 `ubi-loader.itb`），保留 24.10 本地构建为历史记录并补记 25.12 `resolve` 与 `check-only` 门禁验证 |

@@ -83,7 +83,7 @@ common → distribution → device → variant → local
 | --- | --- | --- |
 | TR3000（Lite / Full / U-Boot） | `immortalwrt-mt798x-6.6-tr3000` | verified（真机验证通过） |
 | NX30 Pro（Full / U-Boot） | `immortalwrt-mt798x` | candidate（已编译，未真机验证） |
-| AX6S（Full） | `immortalwrt-24.10` | planned（可编译候选，未真机验证） |
+| AX6S（Full / ubi-loader） | `immortalwrt-25.12` | planned（可编译候选，未真机验证） |
 | WR30U（Full / U-Boot） | `immortalwrt-25.12` | planned（可编译候选，未真机验证） |
 
 x86_64 与 Raspberry Pi 仍保留旧清单入口，目标字段保持 `UNRESOLVED`，不进入构建。
