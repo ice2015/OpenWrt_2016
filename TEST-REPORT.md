@@ -14,7 +14,8 @@
 | NX30 Pro | Full 112M | `immortalwrt-mt798x` @ `740103d6` | 通过 | 未授权 | run `46330694856`，见第 3 节 |
 | NX30 Pro | U-Boot SP1 | `Yuzhii0718/bl-mt798x-dhcpd` @ `e4cf4dc7` | 通过 | 未授权 | run `46096386417` |
 | AX6S | Full | `immortalwrt-24.10` @ `2e13223a` | 通过 | 未授权 | 本地构建，见第 4 节 |
-| WR30U | — | `immortalwrt-24.10` | 未开始 | 未授权 | 构建被门禁阻止 |
+| WR30U | Full 112M | `immortalwrt-25.12` | 待 CI/本地实编 | 未授权 | `build.ready: true`，check-only 通过 |
+| WR30U | U-Boot (`immortalwrt-112m`) | `Yuzhii0718/bl-mt798x-dhcpd` @ `e4cf4dc7` | 待 CI/本地实编 | 未授权 | 独立构建脚本与锁文件就绪 |
 
 ## 2. V2 框架自身的验证
 
@@ -23,16 +24,16 @@
 | `bash scripts/validate.sh` | 退出 0：源码版本目录 5 个、设备目录 4 个、清单目录有效 |
 | `python3 tools/source_catalog.py validate` | 退出 0（5 个源码版本） |
 | `python3 tools/device_catalog.py validate` | 退出 0（4 个设备） |
-| `python3 tools/manifest.py list` | 10 个来源/设备组合，其中 3 个 `ready`、7 个 `unresolved` |
+| `python3 tools/manifest.py list` | 10 个来源/设备组合，其中 4 个 `ready`、6 个 `unresolved` |
 | `python3 -m unittest discover -s tests -v` | 见第 6 节 |
 
 ### 2.1 目录门禁的实际行为
 
 | 命令 | 期望 | 实测 |
 | --- | --- | --- |
-| `tools/manifest.py resolve --distribution immortalwrt-24.10 --device wr30u --require-build-ready` | 状态码 3 | 状态码 3，输出 `device build is not ready: The boot chain layout of this device is not verified.` |
+| `tools/manifest.py resolve --distribution immortalwrt-25.12 --device wr30u --require-build-ready` | 状态码 0 | 状态码 0 |
 | `tools/manifest.py resolve --distribution immortalwrt-24.10 --device ax6s --require-build-ready` | 状态码 0 | 状态码 0 |
-| `common/scripts/build-firmware.sh --device wr30u ... --check-only` | 状态码 3 | 状态码 3 |
+| `common/scripts/build-firmware.sh --distribution immortalwrt-25.12 --device wr30u --variant full --check-only` | 状态码 0 | 状态码 0 |
 | `common/scripts/build-firmware.sh --device ax6s ... --check-only`（无 `--allow-planned`） | 状态码 3 | 状态码 3，输出 `--allow-planned` |
 
 ## 3. NX30 Pro 112M 候选固件（既有 CI 运行的复核）

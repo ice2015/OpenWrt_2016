@@ -251,11 +251,14 @@ bash scripts/build-firmware.sh \
 
 ---
 
-### 4.5 Xiaomi Mi Router WR30U（`wr30u`，门禁阻止）
+### 4.5 Xiaomi Mi Router WR30U（`wr30u`，可编译候选 / 未真机验证）
 
 - **设备描述**：[`devices/wr30u/device.yml`](devices/wr30u/device.yml)
-- 当前 `build.ready: false`（`blocked_reason`：启动链 `mtdparts` 尚未在真机/锁源码上核实）。
-- 执行 `manifest.py resolve --require-build-ready` 或 `scripts/build-firmware.sh` 会以退出码 `3` 立即拒绝构建，直到补齐核实后的 `partition_contract` 与 `uboot` 信息。
+- **说明文档**：[`devices/wr30u/README.md`](devices/wr30u/README.md)
+- **支持变体与源码**：
+  - `full` 变体使用 `immortalwrt-25.12`（profile：`xiaomi_mi-router-wr30u-ubootmod`，NMBM 112 MiB `ubi` 布局，`sysupgrade.itb` 上限 `114688 KiB`）。
+  - 独立多布局 DHCP U-Boot 由 [`devices/wr30u/build/build-uboot.sh`](devices/wr30u/build/build-uboot.sh) 与 [`devices/wr30u/uboot/uboot-source-lock.json`](devices/wr30u/uboot/uboot-source-lock.json) 驱动（`Yuzhii0718/bl-mt798x-dhcpd` @ `e4cf4dc7`，默认 `immortalwrt-112m`）。
+- **状态**：`planned`（`build.ready: true`，尚未真机刷写验证）。可通过 `common/scripts/build-firmware.sh --distribution immortalwrt-25.12 --device wr30u --variant full` 或 GitHub Actions `Build Matrix` 构建。
 
 ---
 

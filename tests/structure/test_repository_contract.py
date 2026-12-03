@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class RepositoryContractTests(unittest.TestCase):
     def test_new_device_directories_do_not_claim_build_support(self):
-        for device in ("a6s", "wr30u"):
+        for device in ("a6s",):
             text = (ROOT / "devices" / device / "README.md").read_text(encoding="utf-8")
             self.assertIn("待适配", text)
             self.assertIn("UNRESOLVED", text)

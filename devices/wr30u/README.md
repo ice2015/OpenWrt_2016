@@ -1,21 +1,30 @@
-# WR30U
+# Xiaomi Mi Router WR30U (`wr30u`)
 
-状态：待适配。本目录仅为说明入口，没有可构建 manifest 或固件支持承诺。
+## 当前状态
 
-## 预留目录
+- **设备状态**：`planned`（`build.ready: true`，可编译候选，**尚未真机刷写验证**）
+- **固件来源**：`immortalwrt-25.12`（`full` 变体，profile：`xiaomi_mi-router-wr30u-ubootmod`）
+- **U-Boot 来源**：`Yuzhii0718/bl-mt798x-dhcpd` @ `e4cf4dc7`（默认布局：`immortalwrt-112m`）
 
-```text
-wr30u/
-├─ README.md
-├─ build/       # 设备构建、配置及镜像检查脚本
-├─ files/       # 固件 rootfs 覆盖文件
-├─ packages/    # 设备专属软件包
-├─ patches/     # 设备专属补丁
-├─ runtime/     # 设备运行脚本和库
-├─ uboot/       # 配套 U-Boot 输入和说明
-└─ docs/        # 初始化、运维和验证文档
+## 分区契约（`nmbm-logical`）
+
+`devices/wr30u/device.yml` 定义了 9 分区 NMBM 布局，其中 `ubi` 位于 `0x600000`（`6291456` 字节），大小为 `117440512` 字节（112 MiB），`sysupgrade.itb` 镜像上限为 `114688 KiB`。
+
+## 构建方式
+
+### 1. 构建固件（`immortalwrt-25.12` / `full`）
+
+```sh
+bash common/scripts/build-firmware.sh --distribution immortalwrt-25.12 --device wr30u --variant full --check-only
+bash common/scripts/build-firmware.sh --distribution immortalwrt-25.12 --device wr30u --variant full
 ```
 
-当前仅预留目录，以 `.gitkeep` 让 Git 保留空目录。尚未划分 Lite/Full 等变体；实际配置、源码锁和构建入口在后续适配时添加。本轮不创建 manifest、固件配置或 Actions 工作流，也不进行编译或刷写。
+### 2. 构建多布局 DHCP U-Boot
 
-待核实：厂商、精确型号及硬件修订、闪存容量与启动方式、发行版与源码 revision、上游 profile、镜像类型、软件包策略及验收硬件。未知项保持 UNRESOLVED；不得复制其他设备的配置作为已验证事实。
+```sh
+bash devices/wr30u/build/build-uboot.sh --check-only
+bash devices/wr30u/build/build-uboot.sh --layout immortalwrt-112m
+```
+
+- 默认启用 `immortalwrt-112m` 布局（与 `xiaomi_mi-router-wr30u-ubootmod` 对齐）。
+- GitHub Actions 可通过 `Build Matrix` 选择 `device=wr30u`、`distribution=immortalwrt-25.12`、`variant=full` 触发固件与 U-Boot 构建。
