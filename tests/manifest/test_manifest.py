@@ -30,9 +30,9 @@ class ManifestTests(unittest.TestCase):
 
         self.assertEqual(
             [
-                ("immortalwrt-24.10", "ax6s"),
                 ("immortalwrt-24.10", "raspberry-pi"),
                 ("immortalwrt-24.10", "x86-64"),
+                ("immortalwrt-25.12", "ax6s"),
                 ("immortalwrt-25.12", "raspberry-pi"),
                 ("immortalwrt-25.12", "wr30u"),
                 ("immortalwrt-25.12", "x86-64"),
@@ -84,7 +84,7 @@ class ManifestTests(unittest.TestCase):
             for target in list_targets(catalog)
         }
 
-        target = targets[("immortalwrt-24.10", "ax6s")]
+        target = targets[("immortalwrt-25.12", "ax6s")]
         self.assertTrue(target.build_ready)
         self.assertEqual((), target.unresolved)
 

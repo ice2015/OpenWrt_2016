@@ -280,6 +280,42 @@ class VerificationScriptTests(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertIn("sysupgrade", result.stderr)
 
+    def test_image_verification_requires_and_bounds_ubi_loader_for_ax6s(self):
+        with tempfile.TemporaryDirectory() as directory:
+            images = Path(directory)
+            images.joinpath("ax6s-sysupgrade.itb").write_bytes(b"s")
+            images.joinpath("ax6s-factory.bin").write_bytes(b"f")
+            images.joinpath("SHA256SUMS").write_text(
+                "0" * 64 + "  ax6s-sysupgrade.itb\n" + "0" * 64 + "  ax6s-factory.bin\n",
+                encoding="utf-8",
+            )
+
+            missing = self.run_script(
+                "verify-images.sh", "--device", "ax6s", "--image-dir", str(images)
+            )
+            self.assertEqual(1, missing.returncode)
+            self.assertIn("ubi-loader", missing.stderr)
+
+            images.joinpath("ax6s-ubi-loader.itb").write_bytes(b"u" * 524289)
+            images.joinpath("SHA256SUMS").write_text(
+                "0" * 64 + "  ax6s-sysupgrade.itb\n"
+                + "0" * 64 + "  ax6s-factory.bin\n"
+                + "0" * 64 + "  ax6s-ubi-loader.itb\n",
+                encoding="utf-8",
+            )
+
+            oversized = self.run_script(
+                "verify-images.sh", "--device", "ax6s", "--image-dir", str(images)
+            )
+            self.assertEqual(1, oversized.returncode)
+            self.assertIn("524289", oversized.stderr)
+
+            images.joinpath("ax6s-ubi-loader.itb").write_bytes(b"u" * 524288)
+            valid = self.run_script(
+                "verify-images.sh", "--device", "ax6s", "--image-dir", str(images)
+            )
+            self.assertEqual(0, valid.returncode, valid.stdout + valid.stderr)
+
     def test_image_verification_requires_sysupgrade_itb_for_wr30u(self):
         with tempfile.TemporaryDirectory() as directory:
             images = Path(directory)
@@ -308,7 +344,7 @@ class BuildPlanTests(unittest.TestCase):
                 "--device",
                 "ax6s",
                 "--source",
-                "immortalwrt-24.10",
+                "immortalwrt-25.12",
                 "--variant",
                 "full",
                 "--allow-planned",
@@ -325,10 +361,34 @@ class BuildPlanTests(unittest.TestCase):
         self.assertEqual("ax6s", plan["device"])
         self.assertEqual("xiaomi_redmi-router-ax6s", plan["profile"])
         self.assertEqual(
-            "2e13223aaa378a2cfcd01b9739aef6fa3cc645e1", plan["revision"]
+            "b1088b5661bf257b3e89f8537df906a67b8e7289", plan["revision"]
         )
         self.assertIn("configs/common/packages/full.config", plan["config_layers"])
+        self.assertIn("configs/common/packages/sources/immortalwrt-25.12.config", plan["config_layers"])
         self.assertIn("devices/ax6s/config.config", plan["config_layers"])
+
+    def test_ax6s_rejects_old_source_24_10(self):
+        result = subprocess.run(
+            [
+                "bash",
+                str(COMMON / "build-firmware.sh"),
+                "--device",
+                "ax6s",
+                "--source",
+                "immortalwrt-24.10",
+                "--variant",
+                "full",
+                "--allow-planned",
+                "--check-only",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(3, result.returncode)
+        self.assertIn("immortalwrt-25.12", result.stderr)
 
     def test_wr30u_25_12_plan_resolves(self):
         result = subprocess.run(
@@ -390,7 +450,7 @@ class BuildPlanTests(unittest.TestCase):
                 "--device",
                 "ax6s",
                 "--source",
-                "immortalwrt-24.10",
+                "immortalwrt-25.12",
                 "--variant",
                 "full",
                 "--check-only",

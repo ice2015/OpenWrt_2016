@@ -1,8 +1,9 @@
 # Xiaomi Redmi AX6S (RB03) — an extension slot, not a buildable target yet.
 #
 # The partition table below is the upstream fixed partition layout of the
-# device tree, read from the pinned ImmortalWrt 24.10 tree. The device specific
-# boot loader and the image size of the chosen package set are still open.
+# device tree, read from the pinned ImmortalWrt 25.12 tree. The device specific
+# boot loader (in-tree ubi-loader) and the image size of the chosen package set
+# are tracked against this contract.
 schema_version: 1
 id: ax6s
 display_name: Xiaomi Redmi AX6S (RB03)
@@ -11,7 +12,7 @@ status: planned
 target: mediatek
 subtarget: mt7622
 profile: xiaomi_redmi-router-ax6s
-source: immortalwrt-24.10
+source: immortalwrt-25.12
 layers:
   config_layers:
     - devices/ax6s/config.config
@@ -24,8 +25,10 @@ uboot:
   mode: external
   layouts:
     - stock
+    - ubi-loader
   notes:
-    - The device keeps its own boot loader. No boot loader is built by this repository.
+    - The stock Preloader, ATF, and primary u-boot stay unchanged on flash.
+    - The ubi-loader stage is built in-tree by ImmortalWrt 25.12 (uboot-mediatek) for the 512 KiB ubi-loader partition.
 partition_contract:
   address_space: physical
   unit: bytes
@@ -73,12 +76,17 @@ image:
       suffix: factory.bin
       limit_kib: 117760
       purpose: The factory image of the upstream profile. It prepends the ubi-loader of the device, so it is 512 KiB larger than the ubi partition.
+    - id: ubi-loader
+      suffix: "ubi-loader.itb"
+      limit_kib: 512
+      purpose: The in-tree U-Boot FIT loader (uboot-mediatek) for the 512 KiB ubi-loader partition.
 build:
   driver: generic
   ready: true
 artifact_patterns:
   - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*factory.bin
   - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*sysupgrade.itb
+  - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*ubi-loader.itb
 docs:
   - docs/adding-a-device.md
 notes:
