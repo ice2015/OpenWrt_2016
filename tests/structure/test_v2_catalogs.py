@@ -102,8 +102,8 @@ class DeviceCatalogTests(unittest.TestCase):
         self.assertEqual("planned", self.by_id["ax6s"].status)
         self.assertTrue(self.by_id["ax6s"].build_ready)
         self.assertEqual("planned", self.by_id["wr30u"].status)
-        self.assertFalse(self.by_id["wr30u"].build_ready)
-        self.assertTrue(self.by_id["wr30u"].build_blocked_reason)
+        self.assertTrue(self.by_id["wr30u"].build_ready)
+        self.assertEqual("immortalwrt-25.12", self.by_id["wr30u"].source)
 
     def test_the_partition_contracts_are_not_copied_from_another_device(self):
         nx30pro = {
@@ -114,10 +114,17 @@ class DeviceCatalogTests(unittest.TestCase):
             (partition["label"], partition["offset"], partition["size"])
             for partition in self.by_id["tr3000"].partition_contract["partitions"]
         }
+        wr30u = {
+            (partition["label"], partition["offset"], partition["size"])
+            for partition in self.by_id["wr30u"].partition_contract["partitions"]
+        }
 
         self.assertIn(("ubi", 5767168, 117440512), nx30pro)
         self.assertIn(("ubi", 6029312, 117440512), tr3000)
+        self.assertIn(("ubi", 6291456, 117440512), wr30u)
         self.assertNotEqual(nx30pro, tr3000)
+        self.assertNotEqual(wr30u, tr3000)
+        self.assertNotEqual(wr30u, nx30pro)
 
     def test_a_device_may_only_reference_its_own_layers(self):
         for device in self.devices:

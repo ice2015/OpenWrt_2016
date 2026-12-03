@@ -32,9 +32,9 @@ class ManifestTests(unittest.TestCase):
             [
                 ("immortalwrt-24.10", "ax6s"),
                 ("immortalwrt-24.10", "raspberry-pi"),
-                ("immortalwrt-24.10", "wr30u"),
                 ("immortalwrt-24.10", "x86-64"),
                 ("immortalwrt-25.12", "raspberry-pi"),
+                ("immortalwrt-25.12", "wr30u"),
                 ("immortalwrt-25.12", "x86-64"),
                 ("immortalwrt-mt798x", "nx30pro"),
                 ("immortalwrt-mt798x-6.6-tr3000", "tr3000"),
@@ -45,14 +45,30 @@ class ManifestTests(unittest.TestCase):
         )
 
     def test_a_device_that_is_not_ready_to_build_is_not_build_ready(self) -> None:
-        catalog = load_catalog(ROOT)
+        from tools.manifest import Catalog, Device, Source
 
+        catalog = Catalog(
+            sources=(Source(id="immortalwrt-25.12", repository="https://example.invalid/repo.git", revision="0" * 40),),
+            devices=(
+                Device(
+                    id="blocked",
+                    display_name="Blocked Router",
+                    supported_distributions=("immortalwrt-25.12",),
+                    target="mediatek",
+                    subtarget="filogic",
+                    profile="blocked",
+                    build_ready=False,
+                    build_blocked_reason="Boot chain layout is not verified.",
+                ),
+            ),
+            common_layers={},
+        )
         targets = {
             (target.distribution_id, target.device_id): target
             for target in list_targets(catalog)
         }
 
-        target = targets[("immortalwrt-24.10", "wr30u")]
+        target = targets[("immortalwrt-25.12", "blocked")]
         self.assertFalse(target.build_ready)
         self.assertTrue(
             any("device build is not ready" in item for item in target.unresolved),

@@ -280,6 +280,24 @@ class VerificationScriptTests(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertIn("sysupgrade", result.stderr)
 
+    def test_image_verification_requires_sysupgrade_itb_for_wr30u(self):
+        with tempfile.TemporaryDirectory() as directory:
+            images = Path(directory)
+            images.joinpath("wr30u-initramfs-recovery.itb").write_bytes(b"r")
+            images.joinpath("wr30u-preloader.bin").write_bytes(b"p")
+            images.joinpath("SHA256SUMS").write_text(
+                "0" * 64 + "  wr30u-initramfs-recovery.itb\n"
+                + "0" * 64 + "  wr30u-preloader.bin\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_script(
+                "verify-images.sh", "--device", "wr30u", "--image-dir", str(images)
+            )
+
+        self.assertEqual(1, result.returncode)
+        self.assertIn("sysupgrade", result.stderr)
+
 
 class BuildPlanTests(unittest.TestCase):
     def test_the_plan_of_a_ready_target_resolves(self):
@@ -312,7 +330,36 @@ class BuildPlanTests(unittest.TestCase):
         self.assertIn("configs/common/packages/full.config", plan["config_layers"])
         self.assertIn("devices/ax6s/config.config", plan["config_layers"])
 
-    def test_a_device_that_is_not_ready_is_refused(self):
+    def test_wr30u_25_12_plan_resolves(self):
+        result = subprocess.run(
+            [
+                "bash",
+                str(COMMON / "build-firmware.sh"),
+                "--device",
+                "wr30u",
+                "--source",
+                "immortalwrt-25.12",
+                "--variant",
+                "full",
+                "--allow-planned",
+                "--check-only",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=ROOT,
+        )
+
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        plan = json.loads(result.stdout)
+        self.assertEqual("wr30u", plan["device"])
+        self.assertEqual("xiaomi_mi-router-wr30u-ubootmod", plan["profile"])
+        self.assertEqual(
+            "b1088b5661bf257b3e89f8537df906a67b8e7289", plan["revision"]
+        )
+        self.assertIn("configs/common/packages/sources/immortalwrt-25.12.config", plan["config_layers"])
+
+    def test_wr30u_rejects_wrong_source_24_10(self):
         result = subprocess.run(
             [
                 "bash",
@@ -333,7 +380,7 @@ class BuildPlanTests(unittest.TestCase):
         )
 
         self.assertEqual(3, result.returncode)
-        self.assertIn("not ready to build", result.stderr)
+        self.assertIn("immortalwrt-25.12", result.stderr)
 
     def test_a_planned_device_needs_the_explicit_flag(self):
         result = subprocess.run(

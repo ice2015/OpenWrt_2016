@@ -770,7 +770,7 @@ class ScriptInterfaceTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(10, len(result.stdout.splitlines()))
         self.assertIn("openwrt-24.10\tx86-64\tunresolved\tx86_64", result.stdout)
-        self.assertIn("immortalwrt-24.10\twr30u\tunresolved\tXiaomi Mi Router WR30U", result.stdout)
+        self.assertIn("immortalwrt-25.12\twr30u\tready\tXiaomi Mi Router WR30U", result.stdout)
         self.assertIn("immortalwrt-mt798x\tnx30pro\tready\tH3C Magic NX30 Pro", result.stdout)
         self.assertIn("immortalwrt-mt798x-6.6-tr3000\ttr3000\tready\tCudy TR3000 v1", result.stdout)
 

@@ -1,9 +1,10 @@
-# Xiaomi Mi Router WR30U — an extension slot, not a buildable target yet.
+# Xiaomi Mi Router WR30U — ImmortalWrt 25.12 (ubootmod 112M) + multi-layout DHCP U-Boot.
 #
-# Nothing of this device has been compiled or verified. The values below come
-# from the upstream ImmortalWrt 24.10 device tree, which is the only place
-# they were read from; the device own boot chain layout still has to be
-# confirmed before a build may start.
+# Both the ImmortalWrt 25.12 ubootmod device tree and the locked
+# Yuzhii0718/bl-mt798x-dhcpd immortalwrt-112m layout place the ubi partition at
+# 0x600000 (6291456 B) with size 0x7000000 (117440512 B = 114688 KiB).
+# Hardware verification is pending, so status stays planned and candidate
+# builds require --allow-planned.
 schema_version: 1
 id: wr30u
 display_name: Xiaomi Mi Router WR30U
@@ -12,7 +13,7 @@ status: planned
 target: mediatek
 subtarget: filogic
 profile: xiaomi_mi-router-wr30u-ubootmod
-source: immortalwrt-24.10
+source: immortalwrt-25.12
 layers:
   config_layers:
     - devices/wr30u/config.config
@@ -22,33 +23,62 @@ variants:
     package_set: full
     status: planned
 uboot:
-  mode: external
+  mode: built
+  lock: devices/wr30u/uboot/uboot-source-lock.json
   script: devices/wr30u/build/build-uboot.sh
   layouts:
-    - ubootmod
+    - immortalwrt-112m
   notes:
-    - The hanwckf boot loader support is reserved. Nothing is built and no layout is verified.
+    - Multi-layout DHCP U-Boot from Yuzhii0718/bl-mt798x-dhcpd with immortalwrt-112m as default.
 partition_contract:
   address_space: nmbm-logical
   unit: bytes
-  complete: false
-  note: Only the kernel visible ubi partition of the upstream ubootmod device tree is known. The complete boot chain layout comes from the boot loader mtdparts and is still to be verified.
+  complete: true
+  note: Matches layout@1 (immortalwrt-112m) of mt7981-xiaomi-wr30u.dts and mt7981b-xiaomi-mi-router-wr30u-ubootmod.dts.
   partitions:
+    - label: bl2
+      offset: 0
+      size: 1048576
+    - label: Nvram
+      offset: 1048576
+      size: 262144
+    - label: Bdata
+      offset: 1310720
+      size: 262144
+    - label: factory
+      offset: 1572864
+      size: 2097152
+    - label: fip
+      offset: 3670016
+      size: 2097152
+    - label: crash
+      offset: 5767168
+      size: 262144
+    - label: crash_log
+      offset: 6029312
+      size: 262144
     - label: ubi
       offset: 6291456
       size: 117440512
+    - label: KF
+      offset: 123731968
+      size: 262144
 image:
   image_size_kib: 114688
+  blocksize: 128k
+  pagesize: 2048
   roles:
-    - sysupgrade
+    - id: sysupgrade
+      suffix: "sysupgrade.itb"
+      limit_kib: 114688
+      purpose: The sysupgrade FIT image of the ImmortalWrt 25.12 ubootmod profile.
 build:
   driver: generic
-  ready: false
-  blocked_reason: The boot chain layout of this device is not verified. The kernel visible ubi partition is known, the mtdparts of the boot loader are not.
+  ready: true
 artifact_patterns:
-  - bin/targets/mediatek/filogic/*xiaomi_mi-router-wr30u-ubootmod*sysupgrade*
+  - bin/targets/mediatek/filogic/*xiaomi_mi-router-wr30u-ubootmod*sysupgrade.itb
 docs:
   - docs/adding-a-device.md
 notes:
-  - The upstream ubootmod profile already carries a 112 MiB ubi partition. The evaluation of that layout on real hardware is the next step, not an assumption.
-  - The device stays planned until its own source lock, partition contract and image size are verified.
+  - Builds against ImmortalWrt 25.12 (kernel 6.12) via the V2 generic driver with --allow-planned.
+  - Not yet verified on hardware; candidate artifacts are never published as stable releases.
