@@ -1,0 +1,105 @@
+{
+  "schema": 2,
+  "device": "wr30u",
+  "product": "Xiaomi Mi Router WR30U",
+  "purpose": "Multi-layout DHCP U-Boot (immortalwrt-112m) for ImmortalWrt 25.12 ubootmod firmware",
+  "status": "source-locked-not-built",
+  "source_repository": "https://github.com/Yuzhii0718/bl-mt798x-dhcpd",
+  "source_commit": "e4cf4dc72d451dc7a86c9508390ad5a2e50743c4",
+  "atf_tree": "atf-20240117-bacca82a8",
+  "uboot_tree": "uboot-mtk-20250711",
+  "version": "SP1",
+  "board": {
+    "name": "xiaomi_wr30u",
+    "soc": "mt7981",
+    "boot_media": "spim-nand",
+    "atf_defconfig": "configs/mt7981_xiaomi_wr30u_defconfig",
+    "defconfig": "configs/mt7981_xiaomi_wr30u_defconfig",
+    "multi_layout_defconfig": "configs/mt7981_xiaomi_wr30u_multi_layout_defconfig",
+    "dts": "arch/arm/dts/mt7981-xiaomi-wr30u.dts"
+  },
+  "build_env": {
+    "SOC": "mt7981",
+    "BOARD": "xiaomi_wr30u",
+    "VERSION": "SP1",
+    "VARIANT": "default",
+    "MULTI_LAYOUT": "1",
+    "FIXED_MTDPARTS": "1",
+    "FSTHEME": "bootstrap",
+    "COPY_BL2": "1",
+    "FIP_COMPRESS": "0",
+    "NAND_RAW": "0",
+    "SIMG": "0",
+    "TELNETD": "0",
+    "UBIMNG": "0",
+    "SILENT": "Y"
+  },
+  "host_packages": [
+    "build-essential",
+    "device-tree-compiler",
+    "flex",
+    "bison",
+    "libssl-dev",
+    "python3",
+    "gcc-aarch64-linux-gnu",
+    "npm"
+  ],
+  "layouts": {
+    "address_space": "nmbm-logical",
+    "mtdids": "nmbm0=nmbm0",
+    "default_label": "immortalwrt-112m",
+    "source": "uboot-mtk-20250711/arch/arm/dts/mt7981-xiaomi-wr30u.dts",
+    "entries": {
+      "default": {
+        "label": "default",
+        "address_space": "nmbm-logical",
+        "mtdids": "nmbm0=nmbm0",
+        "mtdparts": "nmbm0:1024k(bl2),256k(Nvram),256k(Bdata),2048k(factory),2048k(fip),256k(crash),256k(crash_log),34816k(ubi_kernel),79872k(ubi),256k(KF)",
+        "partitions": [
+          {"label": "bl2", "offset": 0, "size": 1048576},
+          {"label": "Nvram", "offset": 1048576, "size": 262144},
+          {"label": "Bdata", "offset": 1310720, "size": 262144},
+          {"label": "factory", "offset": 1572864, "size": 2097152},
+          {"label": "fip", "offset": 3670016, "size": 2097152},
+          {"label": "crash", "offset": 5767168, "size": 262144},
+          {"label": "crash_log", "offset": 6029312, "size": 262144},
+          {"label": "ubi_kernel", "offset": 6291456, "size": 35651584},
+          {"label": "ubi", "offset": 41943040, "size": 81788928},
+          {"label": "KF", "offset": 123731968, "size": 262144}
+        ]
+      },
+      "immortalwrt-112m": {
+        "label": "immortalwrt-112m",
+        "address_space": "nmbm-logical",
+        "mtdids": "nmbm0=nmbm0",
+        "mtdparts": "nmbm0:1024k(bl2),256k(Nvram),256k(Bdata),2048k(factory),2048k(fip),256k(crash),256k(crash_log),112m(ubi),256k(KF)",
+        "partitions": [
+          {"label": "bl2", "offset": 0, "size": 1048576},
+          {"label": "Nvram", "offset": 1048576, "size": 262144},
+          {"label": "Bdata", "offset": 1310720, "size": 262144},
+          {"label": "factory", "offset": 1572864, "size": 2097152},
+          {"label": "fip", "offset": 3670016, "size": 2097152},
+          {"label": "crash", "offset": 5767168, "size": 262144},
+          {"label": "crash_log", "offset": 6029312, "size": 262144},
+          {"label": "ubi", "offset": 6291456, "size": 117440512},
+          {"label": "KF", "offset": 123731968, "size": 262144}
+        ]
+      }
+    }
+  },
+  "artifacts": {
+    "directory": "output",
+    "bl2": {
+      "pattern": "bl2-mt7981_xiaomi_wr30u_SP1_md5-*.img",
+      "role": "atf-bl2",
+      "target_partition": "bl2",
+      "max_bytes": 1048576
+    },
+    "fip": {
+      "pattern": "fip-mt7981_xiaomi_wr30u_SP1-Yuzhii-dhcpd-fixed-parts-multi-layout_md5-*.bin",
+      "role": "atf-fip",
+      "target_partition": "fip",
+      "max_bytes": 2097152
+    }
+  }
+}
