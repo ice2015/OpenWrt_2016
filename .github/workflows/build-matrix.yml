@@ -120,7 +120,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       CCACHE_DIR: ${{ github.workspace }}/.ccache-${{ matrix.cache_key }}

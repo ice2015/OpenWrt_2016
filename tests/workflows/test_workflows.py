@@ -720,6 +720,7 @@ class BuildMatrixWorkflowTests(unittest.TestCase):
         self.assertNotIn("secrets:", self.workflow)
 
     def test_the_workflow_offers_the_device_source_variant_and_target(self) -> None:
+        self.assertIn("runs-on: ubuntu-22.04", self.workflow)
         for field in ("device:", "source:", "variant:", "target:"):
             self.assertIn(field, self.workflow)
         for target in ("firmware", "uboot", "firmware-and-uboot"):
