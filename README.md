@@ -42,6 +42,8 @@ python -m unittest discover -s tests -v
 | [`devices/`](devices/README.md) | 按型号集中设备文件与 `device.yml` 设备描述 |
 | [`configs/common/packages/`](configs/common/packages/README.md) | Base / Lite / Full 软件包集合与可选模块 |
 | [`common/scripts/`](common/README.md) | 与设备无关的构建与验证框架 |
+| [`BUILD-ARTIFACTS/`](BUILD-ARTIFACTS/) | 产物目录清单、各设备刷机/使用说明书与校验清单（不入库二进制镜像） |
+| [`docs/`](docs/) | 架构文档、编译产物总表与规范/计划文档 |
 | `manifests/` | 层接线（公共层与来源层引用）与旧格式设备清单 |
 | `configs/` | 原生 OpenWrt `.config` 片段 |
 | `feeds/` | 公共及发行版专属 feed 片段 |
@@ -70,10 +72,12 @@ common → distribution → device → variant → local
 - [公共软件包集](configs/common/packages/README.md)
 - [详细使用说明书（固件/U-Boot/单包编译）](MANUAL.md)
 - [构建说明](BUILD.md) / [刷写边界](FLASH.md) / [恢复流程](RECOVERY.md) / [测试报告](TEST-REPORT.md)
+- [已编译固件与 U-Boot 产物总表](docs/BUILD-ARTIFACTS-SUMMARY.md) · [产物目录清单](BUILD-ARTIFACTS/README.md)
 - [新增设备指南](docs/adding-a-device.md)
 - [TR3000 Lite 接入段与工业模式](devices/tr3000/docs/TR3000-LITE-LAN-ACCESS.md)
 - [TR3000 Full 家用路由说明](devices/tr3000/full/README.md)
 - [NX30 Pro 构建与刷写边界](devices/nx30pro/docs/BUILD.md)
+- [AX6S 说明](devices/ax6s/README.md) / [WR30U 说明](devices/wr30u/README.md)
 - [本地私有配置说明](local/README.md)
 - [AI 协作约定](AGENTS.md)
 
