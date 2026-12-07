@@ -50,7 +50,7 @@ def _valid_config_text() -> str:
             "CONFIG_MTK_FIXED_MTD_MTDPARTS=y",
             "CONFIG_ENABLE_NAND_NMBM=y",
             'CONFIG_MTK_DEFAULT_MTD_LAYOUT="immortalwrt-112m"',
-            'CONFIG_ENV_MTD_NAME="Nvram"',
+            'CONFIG_ENV_MTD_DEV="Nvram"',
             "# CONFIG_MTK_TELNETD is not set",
             "# CONFIG_WEBUI_FAILSAFE_CONSOLE is not set",
             "# CONFIG_WEBUI_FAILSAFE_ENV is not set",
@@ -320,7 +320,7 @@ class Wr30uUbootBuildTests(unittest.TestCase):
                 "CONFIG_MTK_WEB_FAILSAFE=y\n"
                 "CONFIG_MTK_FIXED_MTD_MTDPARTS=y\n"
                 "CONFIG_ENABLE_NAND_NMBM=y\n"
-                'CONFIG_ENV_MTD_NAME="Nvram"\n'
+                'CONFIG_ENV_MTD_DEV="Nvram"\n'
                 "CFG\n"
                 "python3 - <<'PY'\n"
                 "import struct\n"
