@@ -295,6 +295,23 @@ SELECTED_NON_SERVICES = {
     # The baseline DNS/DHCP server is essential: an image without it has no
     # resolver, and the documented Lite failure showed how far that reaches.
     "dnsmasq-full": "baseline DNS/DHCP server, must stay enabled",
+    # MT7981 switch and proprietary Wi-Fi driver baseline (matched to
+    # defconfig/mt7981-ax3000.config of the pinned hanwckf tree).
+    "swconfig": "baseline MT7531 switch CLI (/sbin/swconfig) required by 02_network switch0, no init script",
+    "switch": "baseline MT753x switch_ctl port initializer, must stay enabled",
+    "mii_mgr": "command line MDIO PHY tool, no init script",
+    "ethtool": "command line Ethernet link tool, no init script",
+    "kmod-mediatek_hnat": "kernel module for MT7981 hardware NAT, no init script",
+    "kmod-conninfra": "kernel module for MT7981 connectivity, no init script",
+    "kmod-warp": "kernel module for MT7981 WARP/WED offload, no init script",
+    "wifi-dats": "MT7981 l1profile and Wi-Fi dat files, no init script",
+    "kmod-mt_wifi": "kernel module for MT7981 proprietary Wi-Fi AP driver, no init script",
+    "mtwifi-cfg": "netifd/hotplug Wi-Fi setup scripts for MT7981, no init script",
+    "luci-app-mtwifi-cfg": "LuCI wireless interface for mtwifi-cfg, no init script",
+    "iw": "command line wireless tool, no init script",
+    "iwinfo": "wireless information library and CLI, no init script",
+    "wireless-regdb": "wireless regulatory domain database, no init script",
+    "wireless-tools": "command line wireless tools (iwconfig/iwpriv), no init script",
 }
 
 # UCI packages the first boot defaults must never write to: they carry the
@@ -314,6 +331,7 @@ UNTOUCHABLE_UCI_PACKAGES = (
 # Init scripts that must not be disabled: they are the baseline of the image.
 UNTOUCHABLE_SERVICES = (
     "dnsmasq",
+    "switch_ctl",
     "network",
     "firewall",
     "system",
@@ -965,6 +983,29 @@ class Nx30ProFirmwareDeviceLayerTests(unittest.TestCase):
             "CONFIG_PACKAGE_luci-theme-argon=y",
             "CONFIG_PACKAGE_luci-theme-bootstrap=y",
             "CONFIG_PACKAGE_luci-i18n-base-zh-cn=y",
+        ):
+            self.assertIn(symbol, text, symbol)
+
+    def test_device_config_includes_nx30pro_switch_and_wifi_baseline(self):
+        """NX30 Pro requires swconfig for switch0 LAN ports and MT7981 mt_wifi."""
+        text = CONFIG.read_text(encoding="utf-8")
+        for symbol in (
+            "CONFIG_PACKAGE_swconfig=y",
+            "CONFIG_PACKAGE_switch=y",
+            "CONFIG_PACKAGE_mii_mgr=y",
+            "CONFIG_PACKAGE_ethtool=y",
+            "CONFIG_PACKAGE_kmod-mediatek_hnat=y",
+            "CONFIG_PACKAGE_kmod-conninfra=y",
+            "CONFIG_PACKAGE_kmod-warp=y",
+            "CONFIG_PACKAGE_wifi-dats=y",
+            "CONFIG_PACKAGE_kmod-mt_wifi=y",
+            "CONFIG_PACKAGE_mtwifi-cfg=y",
+            "CONFIG_PACKAGE_luci-app-mtwifi-cfg=y",
+            "CONFIG_MTK_FIRST_IF_MT7981=y",
+            "CONFIG_MTK_CHIP_MT7981=y",
+            'CONFIG_WARP_CHIPSET="mt7981"',
+            "CONFIG_WARP_VERSION=2",
+            'CONFIG_first_card_name="MT7981"',
         ):
             self.assertIn(symbol, text, symbol)
 

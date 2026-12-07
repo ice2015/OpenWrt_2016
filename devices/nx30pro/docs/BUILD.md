@@ -247,6 +247,21 @@ factory 镜像写的是 `ubi` 分区，sysupgrade 包只在已经运行本系统
 | 路由诊断 | `mtr` | `CONFIG_PACKAGE_mtr` | packages | available |
 | WireGuard 服务端 | `wireguard` | `CONFIG_PACKAGE_kmod-wireguard`、`CONFIG_PACKAGE_wireguard-tools` | — | UNRESOLVED |
 | sing-box 后端 | `sing-box` | 无（锁定 feed 中不存在） | — | unavailable |
+| MT7531 交换机配置（`02_network` `switch0`） | `swconfig` | `CONFIG_PACKAGE_swconfig` | 主树 | candidate |
+| MT753x 端口控制与启动重置 | `switch` | `CONFIG_PACKAGE_switch` | 主树 | candidate |
+| MDIO PHY 诊断工具 | `mii_mgr` | `CONFIG_PACKAGE_mii_mgr` | 主树 | candidate |
+| 以太网链路工具 | `ethtool` | `CONFIG_PACKAGE_ethtool` | 主树 | candidate |
+| MTK 硬件 NAT 模块 | `kmod-mediatek_hnat` | `CONFIG_PACKAGE_kmod-mediatek_hnat` | 主树 | candidate |
+| MT7981 conninfra 驱动 | `kmod-conninfra` | `CONFIG_PACKAGE_kmod-conninfra` | 主树 | candidate |
+| MT7981 WARP/WED 卸载驱动 | `kmod-warp` | `CONFIG_PACKAGE_kmod-warp` | 主树 | candidate |
+| MT7981 Wi-Fi dat 文件 | `wifi-dats` | `CONFIG_PACKAGE_wifi-dats` | 主树 | candidate |
+| MT7981 `mt_wifi` 无线驱动 | `kmod-mt_wifi` | `CONFIG_PACKAGE_kmod-mt_wifi` | 主树 | candidate |
+| MT7981 无线配置脚本 | `mtwifi-cfg` | `CONFIG_PACKAGE_mtwifi-cfg` | 主树 | candidate |
+| MT7981 无线 LuCI 界面 | `luci-app-mtwifi-cfg` | `CONFIG_PACKAGE_luci-app-mtwifi-cfg` | 主树 | candidate |
+| 无线配置工具 `iw` | `iw` | `CONFIG_PACKAGE_iw` | 主树 | candidate |
+| 无线信息库与 CLI | `iwinfo` | `CONFIG_PACKAGE_iwinfo` | 主树 | candidate |
+| 无线区域规则库 | `wireless-regdb` | `CONFIG_PACKAGE_wireless-regdb` | 主树 | candidate |
+| 无线传统配置工具 | `wireless-tools` | `CONFIG_PACKAGE_wireless-tools` | 主树 | candidate |
 
 WireGuard 的旧说法“5.4 内核没有 wireguard 模块”是**错的**：锁定 commit 里有
 `target/linux/generic/backport-5.4/080-wireguard-*`、`KernelPackage/wireguard` 与
