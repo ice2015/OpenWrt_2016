@@ -1,0 +1,123 @@
+{
+  "artifacts": [
+    {
+      "components": [
+        {
+          "marker": null,
+          "name": "BL31",
+          "offset": 136,
+          "size": 33065,
+          "uuid": "47d4086d4cfe98469b952950cbbd5a00"
+        },
+        {
+          "marker": "U-Boot",
+          "name": "BL33",
+          "offset": 33201,
+          "size": 883664,
+          "uuid": "d6d0eea7fcead54b97829934f234b6e4"
+        }
+      ],
+      "file": "fip-mt7981_h3c_magic-nx30-pro_SP1-Yuzhii-dhcpd-fixed-parts-multi-layout_md5-b89addb7e585fe8848948a3af85512b2.bin",
+      "kind": "atf-fip",
+      "partition": "fip",
+      "partition_size": 2097152,
+      "serial_number": 305419896,
+      "sha256": "c0ea269471d40a2431ba3dcf067123098b122dbe1000d8e1bc12f423d3b6bd43",
+      "size": 916865
+    },
+    {
+      "components": [
+        {
+          "marker": "SPINAND!",
+          "name": "BL2",
+          "size": 238432
+        }
+      ],
+      "file": "bl2-mt7981_h3c_magic-nx30-pro_SP1_md5-d790ec64347cf25ace5ec867f0bbb113.img",
+      "header": "SPINAND!",
+      "kind": "atf-bl2",
+      "partition": "bl2",
+      "partition_size": 1048576,
+      "sha256": "6498a8e73fc331dd533d9466839453cc9ef66e2464b0a179c95d7950e4e7298e",
+      "size": 238432
+    }
+  ],
+  "atf_tree": "atf-20240117-bacca82a8",
+  "build_parameters": {
+    "BOARD": "h3c_magic-nx30-pro",
+    "COPY_BL2": "1",
+    "FIP_COMPRESS": "0",
+    "FIXED_MTDPARTS": "1",
+    "FSTHEME": "bootstrap",
+    "MULTI_LAYOUT": "1",
+    "NAND_RAW": "0",
+    "SILENT": "Y",
+    "SIMG": "0",
+    "SOC": "mt7981",
+    "TELNETD": "0",
+    "UBIMNG": "0",
+    "VARIANT": "default",
+    "VERSION": "SP1"
+  },
+  "device": "nx30pro",
+  "notes": [
+    "The images are boot loader candidates. They are not system images and no image has been verified on hardware.",
+    "The partition offsets are NMBM logical addresses, not physical NAND addresses."
+  ],
+  "partition_table": [
+    {
+      "address_space": "nmbm-logical",
+      "label": "BL2",
+      "offset": 0,
+      "offset_hex": "0x000000",
+      "size": 1048576,
+      "size_hex": "0x100000"
+    },
+    {
+      "address_space": "nmbm-logical",
+      "label": "u-boot-env",
+      "offset": 1048576,
+      "offset_hex": "0x100000",
+      "size": 524288,
+      "size_hex": "0x80000"
+    },
+    {
+      "address_space": "nmbm-logical",
+      "label": "Factory",
+      "offset": 1572864,
+      "offset_hex": "0x180000",
+      "size": 2097152,
+      "size_hex": "0x200000"
+    },
+    {
+      "address_space": "nmbm-logical",
+      "label": "FIP",
+      "offset": 3670016,
+      "offset_hex": "0x380000",
+      "size": 2097152,
+      "size_hex": "0x200000"
+    },
+    {
+      "address_space": "nmbm-logical",
+      "label": "ubi",
+      "offset": 5767168,
+      "offset_hex": "0x580000",
+      "size": 117440512,
+      "size_hex": "0x7000000"
+    }
+  ],
+  "product": "H3C Magic NX30 Pro",
+  "source_commit": "e4cf4dc72d451dc7a86c9508390ad5a2e50743c4",
+  "source_repository": "https://github.com/Yuzhii0718/bl-mt798x-dhcpd",
+  "status": "candidate-not-verified-on-device",
+  "toolchain": {
+    "compiler": "/usr/bin/aarch64-linux-gnu-gcc",
+    "compiler_sha256": "cd90adc7801f4595267f61a5d25bd3a0c6beb2f9f1f107ab919a97a12972dc9a",
+    "package": "gcc-aarch64-linux-gnu",
+    "package_candidate": "gcc-aarch64-linux-gnu:\n  Installed: 4:13.2.0-7ubuntu1\n  Candidate: 4:13.2.0-7ubuntu1\n  Version table:\n *** 4:13.2.0-7ubuntu1 500\n        500 mirror+file:/etc/apt/apt-mirrors.txt noble/main amd64 Packages\n        100 /var/lib/dpkg/status",
+    "package_version": "4:13.2.0-7ubuntu1",
+    "prefix": "aarch64-linux-gnu-",
+    "version": "aarch64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "uboot_tree": "uboot-mtk-20250711"
+}

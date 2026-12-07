@@ -1,0 +1,198 @@
+{
+  "device": "wr30u",
+  "device_status": "planned",
+  "display_name": "Xiaomi Mi Router WR30U",
+  "source": "immortalwrt-25.12",
+  "repository": "https://github.com/immortalwrt/immortalwrt.git",
+  "revision": "b1088b5661bf257b3e89f8537df906a67b8e7289",
+  "kernel": "6.12",
+  "feeds": [
+    {
+      "id": "luci",
+      "repository": "https://github.com/immortalwrt/luci.git",
+      "branch": "openwrt-25.12",
+      "revision": "289da3f6a822befafe96cf2142215219db9f42ae",
+      "revision_date": "2026-11-24T03:06:35Z"
+    },
+    {
+      "id": "packages",
+      "repository": "https://github.com/immortalwrt/packages.git",
+      "branch": "openwrt-25.12",
+      "revision": "3f37537ae8f410bd300852330a0e540d71c70a95",
+      "revision_date": "2026-11-24T03:03:49Z"
+    },
+    {
+      "id": "routing",
+      "repository": "https://github.com/openwrt/routing.git",
+      "branch": "openwrt-25.12",
+      "revision": "bfe1c696846e6c5bf69df97d155f639879cf9729",
+      "revision_date": "2026-11-23T00:53:30Z"
+    },
+    {
+      "id": "telephony",
+      "repository": "https://github.com/openwrt/telephony.git",
+      "branch": "openwrt-25.12",
+      "revision": "c58ec5a6703966dcccb53d0919698c8aba3a9ef5",
+      "revision_date": "2026-10-27T16:08:14Z"
+    },
+    {
+      "id": "video",
+      "repository": "https://github.com/openwrt/video.git",
+      "branch": "openwrt-25.12",
+      "revision": "094bf58da6682f895255a35a84349a79dab4bf95",
+      "revision_date": "2025-11-27T11:18:29Z"
+    }
+  ],
+  "variant": "full",
+  "package_set": "full",
+  "target": "mediatek",
+  "subtarget": "filogic",
+  "profile": "xiaomi_mi-router-wr30u-ubootmod",
+  "config_layers": [
+    "configs/common/packages/full.config",
+    "configs/common/packages/sources/immortalwrt-25.12.config",
+    "configs/common/base.config",
+    "configs/common/packages.config",
+    "configs/distributions/immortalwrt.config",
+    "devices/wr30u/config.config"
+  ],
+  "package_fragments": [
+    "configs/common/packages/full.config",
+    "configs/common/packages/sources/immortalwrt-25.12.config"
+  ],
+  "patch_layers": [],
+  "overlay_layers": [],
+  "feed_layers": [],
+  "image": {
+    "image_size_kib": 114688,
+    "blocksize": "128k",
+    "pagesize": 2048,
+    "roles": [
+      {
+        "id": "sysupgrade",
+        "suffix": "sysupgrade.itb",
+        "rule": "",
+        "purpose": "The sysupgrade FIT image of the ImmortalWrt 25.12 ubootmod profile."
+      }
+    ]
+  },
+  "partition_contract": {
+    "address_space": "nmbm-logical",
+    "unit": "bytes",
+    "complete": true,
+    "partitions": [
+      {
+        "label": "bl2",
+        "offset": 0,
+        "size": 1048576
+      },
+      {
+        "label": "Nvram",
+        "offset": 1048576,
+        "size": 262144
+      },
+      {
+        "label": "Bdata",
+        "offset": 1310720,
+        "size": 262144
+      },
+      {
+        "label": "factory",
+        "offset": 1572864,
+        "size": 2097152
+      },
+      {
+        "label": "fip",
+        "offset": 3670016,
+        "size": 2097152
+      },
+      {
+        "label": "crash",
+        "offset": 5767168,
+        "size": 262144
+      },
+      {
+        "label": "crash_log",
+        "offset": 6029312,
+        "size": 262144
+      },
+      {
+        "label": "ubi",
+        "offset": 6291456,
+        "size": 117440512
+      },
+      {
+        "label": "KF",
+        "offset": 123731968,
+        "size": 262144
+      }
+    ],
+    "note": "Matches layout@1 (immortalwrt-112m) of bl-mt798x-dhcpd mt7981-xiaomi-wr30u.dts (nmbm0). ImmortalWrt 25.12 ubootmod DTS uses raw spi-nand0 without mediatek,nmbm and UBOOTENV_IN_UBI=1; runtime/bad-block alignment remains UNRESOLVED until hardware test."
+  },
+  "artifact_patterns": [
+    "bin/targets/mediatek/filogic/*xiaomi_mi-router-wr30u-ubootmod*sysupgrade.itb"
+  ],
+  "images": [
+    {
+      "file": "immortalwrt-mediatek-filogic-xiaomi_mi-router-wr30u-ubootmod-initramfs-factory.ubi",
+      "size": 34471936,
+      "sha256": "fe449067eacff5e5cde014b2d1af3f0fae0bf2b482f3003592232b7e8ddf99da"
+    },
+    {
+      "file": "immortalwrt-mediatek-filogic-xiaomi_mi-router-wr30u-ubootmod-initramfs-recovery.itb",
+      "size": 32440320,
+      "sha256": "2c600c920a6663bcb1a8916181739214f7aeaaa380961e7a3b6573d7b1f4f88b"
+    },
+    {
+      "file": "immortalwrt-mediatek-filogic-xiaomi_mi-router-wr30u-ubootmod-preloader.bin",
+      "size": 230232,
+      "sha256": "218062cf6ebc9c2c03ca4bb5c8a2d33e73142e0a0549e6c2ae30bbecf99a7776"
+    },
+    {
+      "file": "immortalwrt-mediatek-filogic-xiaomi_mi-router-wr30u-ubootmod-squashfs-sysupgrade.itb",
+      "size": 41193778,
+      "sha256": "2e9336b401f195480f2d7c49450ba64151971fad21cf36c5a66bebd9a84e932e"
+    },
+    {
+      "file": "mt7981-ram-ddr3-bl2.bin",
+      "size": 210368,
+      "sha256": "28f365dae4e0f8ccbe37784a30f44f3dd7dcf54cb6d4fa563b0b6106b370d1cf"
+    },
+    {
+      "file": "mt7981-ram-ddr4-bl2.bin",
+      "size": 210368,
+      "sha256": "512a3956f34288eb2b494b539f98513755744620a7c737a4c28b64f2d892f130"
+    },
+    {
+      "file": "mt7986-ram-ddr3-bl2.bin",
+      "size": 194067,
+      "sha256": "94d546d52c9d615bdc619e7b6386c240e1b7f9849c865b8270cb404326604de9"
+    },
+    {
+      "file": "mt7986-ram-ddr4-bl2.bin",
+      "size": 194067,
+      "sha256": "b9b0ba9ddd8d1d30307b662d9776dedec4846283d4865fe830a516c0044eccbe"
+    },
+    {
+      "file": "mt7987-ram-comb-bl2.bin",
+      "size": 239104,
+      "sha256": "5dedebe54e0ee930a7f1f16b0f44c440e9a2849de758de6fc42959f080a52e4d"
+    },
+    {
+      "file": "mt7988-ram-comb-bl2.bin",
+      "size": 239368,
+      "sha256": "954a46b2a7d3c16a108a3b03a213518fbffd97e75d42b8eaf7248f253478d960"
+    },
+    {
+      "file": "mt7988-ram-ddr3-bl2.bin",
+      "size": 239368,
+      "sha256": "d8ae4375d5912dfd7e294a65422291913a4486b049794aacef76090c5d556813"
+    },
+    {
+      "file": "mt7988-ram-ddr4-bl2.bin",
+      "size": 239368,
+      "sha256": "931ff9fb49c503d43e12a0a1499c76f6628f41ceb01449f972376a149e5c25b2"
+    }
+  ],
+  "candidate": true
+}

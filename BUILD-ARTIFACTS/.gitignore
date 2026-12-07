@@ -1,0 +1,8 @@
+# Track directory manifest, device guides, checksums, and build reports only;
+# ignore binary firmware/U-Boot images and large build logs.
+*
+!*/
+!.gitignore
+!*.md
+!SHA256SUMS
+!build-report.json

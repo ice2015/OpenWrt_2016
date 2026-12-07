@@ -1,0 +1,21 @@
+{
+  "device": "wr30u",
+  "status": "candidate",
+  "source_repository": "https://github.com/Yuzhii0718/bl-mt798x-dhcpd",
+  "source_commit": "e4cf4dc72d451dc7a86c9508390ad5a2e50743c4",
+  "version": "SP1",
+  "default_layout": "immortalwrt-112m",
+  "dts_alignment_status": "UNRESOLVED",
+  "artifacts": {
+    "bl2": {
+      "file": "bl2-mt7981_xiaomi_wr30u_SP1_md5-a78c4a83f6b0751824502263c8ae9394.img",
+      "size": 238432,
+      "sha256": "8a674c5398db3d75b597ee2d30b168e0ae3f22768255962241b278be164d3ce2"
+    },
+    "fip": {
+      "file": "fip-mt7981_xiaomi_wr30u_SP1-Yuzhii-dhcpd-fixed-parts-multi-layout_md5-7e13379e81a5ca43f1f3cd5047eac5b4.bin",
+      "size": 933753,
+      "sha256": "8c0400085dc76cc55bc8d647d1f68bed88b146c34285bf5b3b7542111b8d48f2"
+    }
+  }
+}

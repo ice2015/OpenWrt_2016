@@ -2,7 +2,6 @@
 /work/
 /output/
 /cache/
-/BUILD-ARTIFACTS/
 
 # Local-only overrides; keep the guide tracked
 /local/*

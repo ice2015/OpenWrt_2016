@@ -1,0 +1,1428 @@
+{
+  "artifacts": [
+    {
+      "file": "immortalwrt-mediatek-mt7981-h3c_nx30pro_112M-squashfs-factory.bin",
+      "role": "factory",
+      "sha256": "eb08e0b9bb99d8a4d941cc6530b0b5e418eb89de1c54770002b214da1e0ddbb9",
+      "size": 114032640
+    },
+    {
+      "file": "immortalwrt-mediatek-mt7981-h3c_nx30pro_112M-squashfs-sysupgrade.bin",
+      "role": "sysupgrade",
+      "sha256": "835eb156f7916b35d467aee0d94bb39bd0d869905cb9c9cb56a3811cb02c4e4c",
+      "size": 109456169
+    }
+  ],
+  "build_parameters": {
+    "jobs": "3",
+    "profile": "h3c_nx30pro_112M",
+    "subtarget": "mt7981",
+    "target": "mediatek"
+  },
+  "config_audit": {
+    "excluded": [
+      {
+        "package": "luci-app-homeproxy",
+        "reason": "Not required by the approved design and not present in the pinned luci feed. PassWall 4.68 stays the only transparent proxy manager.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "absent"
+      },
+      {
+        "package": "sing-box",
+        "reason": "Not required by the approved design and not present in the pinned packages feed. Recorded as unavailable instead of being substituted for the Xray backend.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "absent"
+      },
+      {
+        "package": "luci-app-sing-box",
+        "reason": "Not present in the pinned luci feed and not required by the approved design.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "absent"
+      },
+      {
+        "package": "luci-app-openclash",
+        "reason": "Present in the pinned luci feed, so it has to be excluded explicitly: PassWall stays the only transparent proxy manager.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "disabled"
+      },
+      {
+        "package": "luci-app-passwall2",
+        "reason": "Not present in the pinned luci feed; the design requires PassWall 4.68, not its successor.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "absent"
+      },
+      {
+        "package": "luci-app-adguardhome",
+        "reason": "Not present in the pinned luci feed and not required by the approved design.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "absent"
+      },
+      {
+        "package": "luci-app-wireguard",
+        "reason": "Present in the pinned luci feed at applications/luci-app-wireguard with LUCI_DEPENDS:=+wireguard-tools +kmod-wireguard +luci-proto-wireguard, so selecting it would pull the two WireGuard symbols back in. The WireGuard server stays UNRESOLVED on this Linux 5.4 base, and a LuCI page for a module that may not build is worse than no page.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "disabled"
+      },
+      {
+        "package": "tcpdump",
+        "reason": "The full variant installs the same /usr/bin/tcpdump as tcpdump-mini and clashes in the rootfs (check_data_file_clashes, Error 255). Only tcpdump-mini is selected, and the final configuration has to keep it: losing the replacement while the full variant stays excluded would leave the image without packet capture.",
+        "replaced_by": "CONFIG_PACKAGE_tcpdump-mini",
+        "replacement_state": "enabled",
+        "state": "disabled"
+      },
+      {
+        "package": "dnsmasq",
+        "reason": "define Package/dnsmasq-full sets PROVIDES:=dnsmasq and its install rule copies the same /usr/sbin/dnsmasq as define Package/dnsmasq, so both variants cannot be installed together. dnsmasq-full is the selected variant and the final configuration has to keep it enabled, otherwise the image would have no DNS/DHCP server at all.",
+        "replaced_by": "CONFIG_PACKAGE_dnsmasq-full",
+        "replacement_state": "enabled",
+        "state": "disabled"
+      },
+      {
+        "package": "luci-app-dockerman",
+        "reason": "A second container manager next to luci-app-docker. luci-app-docker is the management entry of this base.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "disabled"
+      },
+      {
+        "package": "ruby",
+        "reason": "Pulls the Rust toolchain and pushes the build past the runner limit. No requirement needs it.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "disabled"
+      },
+      {
+        "package": "libruby",
+        "reason": "Pulls the Rust toolchain and pushes the build past the runner limit. No requirement needs it.",
+        "replaced_by": null,
+        "replacement_state": null,
+        "state": "disabled"
+      }
+    ],
+    "hard_gates": [
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_luci"
+        ],
+        "missing_symbols": [],
+        "package": "luci",
+        "requirement": "LuCI web interface",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_luci"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_luci-ssl-openssl"
+        ],
+        "missing_symbols": [],
+        "package": "luci-ssl-openssl",
+        "requirement": "HTTPS access to the web interface",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_luci-ssl-openssl"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_LUCI_LANG_zh_Hans",
+          "CONFIG_PACKAGE_luci-i18n-base-zh-cn"
+        ],
+        "missing_symbols": [],
+        "package": "luci-i18n-base-zh-cn",
+        "requirement": "Simplified Chinese interface language",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_luci-i18n-base-zh-cn",
+          "CONFIG_LUCI_LANG_zh_Hans"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_luci-theme-argon"
+        ],
+        "missing_symbols": [],
+        "package": "luci-theme-argon",
+        "requirement": "Argon theme",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_luci-theme-argon"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_luci-theme-bootstrap"
+        ],
+        "missing_symbols": [],
+        "package": "luci-theme-bootstrap",
+        "requirement": "Bootstrap fallback theme",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_luci-theme-bootstrap"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_luci-app-passwall",
+          "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray",
+          "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray_Plugin"
+        ],
+        "missing_symbols": [],
+        "package": "luci-app-passwall",
+        "requirement": "transparent proxy manager, pinned to 4.68",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_luci-app-passwall",
+          "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray",
+          "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray_Plugin"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_xray-core"
+        ],
+        "missing_symbols": [],
+        "package": "xray-core",
+        "requirement": "PassWall proxy core",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_xray-core"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_xray-plugin"
+        ],
+        "missing_symbols": [],
+        "package": "xray-plugin",
+        "requirement": "PassWall plugin set",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_xray-plugin"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_ddns-scripts"
+        ],
+        "missing_symbols": [],
+        "package": "ddns-scripts",
+        "requirement": "DDNS scripts",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_ddns-scripts"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_luci-app-ddns"
+        ],
+        "missing_symbols": [],
+        "package": "luci-app-ddns",
+        "requirement": "DDNS web management",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_luci-app-ddns"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_tailscale"
+        ],
+        "missing_symbols": [],
+        "package": "tailscale",
+        "requirement": "overlay network, Tailscale",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_tailscale"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_zerotier"
+        ],
+        "missing_symbols": [],
+        "package": "zerotier",
+        "requirement": "overlay network, ZeroTier",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_zerotier"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_luci-app-zerotier"
+        ],
+        "missing_symbols": [],
+        "package": "luci-app-zerotier",
+        "requirement": "ZeroTier web management",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_luci-app-zerotier"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_dockerd"
+        ],
+        "missing_symbols": [],
+        "package": "dockerd",
+        "requirement": "container engine daemon",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_dockerd"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_docker"
+        ],
+        "missing_symbols": [],
+        "package": "docker",
+        "requirement": "container command line client",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_docker"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_luci-app-docker"
+        ],
+        "missing_symbols": [],
+        "package": "luci-app-docker",
+        "requirement": "container web management",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_luci-app-docker"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_fuse-overlayfs"
+        ],
+        "missing_symbols": [],
+        "package": "fuse-overlayfs",
+        "requirement": "container storage driver supported by this base",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_fuse-overlayfs"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_cloudflared"
+        ],
+        "missing_symbols": [],
+        "package": "cloudflared",
+        "requirement": "Argo tunnel",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_cloudflared"
+        ]
+      }
+    ],
+    "optional": [
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_ddns-scripts-cloudflare"
+        ],
+        "missing_symbols": [],
+        "package": "ddns-scripts-cloudflare",
+        "requirement": "Cloudflare DDNS provider",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_ddns-scripts-cloudflare"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_frpc"
+        ],
+        "missing_symbols": [],
+        "package": "frpc",
+        "requirement": "FRPC reverse proxy client",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_frpc"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_dnsmasq-full"
+        ],
+        "missing_symbols": [],
+        "package": "dnsmasq-full",
+        "requirement": "full dnsmasq feature set",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_dnsmasq-full"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_sqm-scripts"
+        ],
+        "missing_symbols": [],
+        "package": "sqm-scripts",
+        "requirement": "SQM QoS",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_sqm-scripts"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_nlbwmon"
+        ],
+        "missing_symbols": [],
+        "package": "nlbwmon",
+        "requirement": "traffic monitor",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_nlbwmon"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_etherwake"
+        ],
+        "missing_symbols": [],
+        "package": "etherwake",
+        "requirement": "wake on LAN",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_etherwake"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_ttyd"
+        ],
+        "missing_symbols": [],
+        "package": "ttyd",
+        "requirement": "web terminal for diagnostics",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_ttyd"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_openssh-sftp-server"
+        ],
+        "missing_symbols": [],
+        "package": "openssh-sftp-server",
+        "requirement": "SFTP server",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_openssh-sftp-server"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_tcpdump-mini"
+        ],
+        "missing_symbols": [],
+        "package": "tcpdump-mini",
+        "requirement": "packet capture",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_tcpdump-mini"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_iperf3"
+        ],
+        "missing_symbols": [],
+        "package": "iperf3",
+        "requirement": "throughput measurement",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_iperf3"
+        ]
+      },
+      {
+        "enabled_symbols": [
+          "CONFIG_PACKAGE_mtr"
+        ],
+        "missing_symbols": [],
+        "package": "mtr",
+        "requirement": "route diagnostics",
+        "state": "enabled",
+        "status": "available",
+        "symbols": [
+          "CONFIG_PACKAGE_mtr"
+        ]
+      },
+      {
+        "enabled_symbols": [],
+        "missing_symbols": [
+          {
+            "state": "disabled",
+            "symbol": "CONFIG_PACKAGE_kmod-wireguard"
+          },
+          {
+            "state": "disabled",
+            "symbol": "CONFIG_PACKAGE_wireguard-tools"
+          }
+        ],
+        "package": "wireguard",
+        "requirement": "VPN server, WireGuard",
+        "state": "disabled",
+        "status": "UNRESOLVED",
+        "symbols": [
+          "CONFIG_PACKAGE_kmod-wireguard",
+          "CONFIG_PACKAGE_wireguard-tools"
+        ]
+      },
+      {
+        "enabled_symbols": [],
+        "missing_symbols": [],
+        "package": "sing-box",
+        "requirement": "sing-box backend",
+        "state": "unsymbolled",
+        "status": "unavailable",
+        "symbols": []
+      }
+    ],
+    "profile": "h3c_nx30pro_112M",
+    "symbols": {
+      "CONFIG_LUCI_LANG_zh_Hans": "y",
+      "CONFIG_PACKAGE_btrfs-progs": "y",
+      "CONFIG_PACKAGE_ca-certificates": "y",
+      "CONFIG_PACKAGE_chinadns-ng": "y",
+      "CONFIG_PACKAGE_cloudflared": "y",
+      "CONFIG_PACKAGE_containerd": "y",
+      "CONFIG_PACKAGE_coreutils": "y",
+      "CONFIG_PACKAGE_coreutils-base64": "y",
+      "CONFIG_PACKAGE_coreutils-nohup": "y",
+      "CONFIG_PACKAGE_curl": "y",
+      "CONFIG_PACKAGE_ddns-scripts": "y",
+      "CONFIG_PACKAGE_ddns-scripts-cloudflare": "y",
+      "CONFIG_PACKAGE_dns2socks": "y",
+      "CONFIG_PACKAGE_dns2tcp": "y",
+      "CONFIG_PACKAGE_dnsmasq": null,
+      "CONFIG_PACKAGE_dnsmasq-full": "y",
+      "CONFIG_PACKAGE_docker": "y",
+      "CONFIG_PACKAGE_dockerd": "y",
+      "CONFIG_PACKAGE_etherwake": "y",
+      "CONFIG_PACKAGE_frpc": "y",
+      "CONFIG_PACKAGE_fuse-overlayfs": "y",
+      "CONFIG_PACKAGE_ip-full": "y",
+      "CONFIG_PACKAGE_iperf3": "y",
+      "CONFIG_PACKAGE_ipset": "y",
+      "CONFIG_PACKAGE_ipt2socks": "y",
+      "CONFIG_PACKAGE_iptables-mod-conntrack-extra": "y",
+      "CONFIG_PACKAGE_iptables-mod-extra": "y",
+      "CONFIG_PACKAGE_iptables-mod-iprange": "y",
+      "CONFIG_PACKAGE_iptables-mod-tproxy": "y",
+      "CONFIG_PACKAGE_kmod-br-netfilter": "y",
+      "CONFIG_PACKAGE_kmod-ikconfig": "y",
+      "CONFIG_PACKAGE_kmod-ipt-nat": "y",
+      "CONFIG_PACKAGE_kmod-nf-conntrack-netlink": "y",
+      "CONFIG_PACKAGE_kmod-nf-ipvs": "y",
+      "CONFIG_PACKAGE_kmod-nf-nat": "y",
+      "CONFIG_PACKAGE_kmod-veth": "y",
+      "CONFIG_PACKAGE_kmod-wireguard": null,
+      "CONFIG_PACKAGE_libdevmapper": "y",
+      "CONFIG_PACKAGE_libnetwork": "y",
+      "CONFIG_PACKAGE_libruby": null,
+      "CONFIG_PACKAGE_libseccomp": "y",
+      "CONFIG_PACKAGE_libuci-lua": "y",
+      "CONFIG_PACKAGE_libustream-openssl": "y",
+      "CONFIG_PACKAGE_lua": "y",
+      "CONFIG_PACKAGE_luci": "y",
+      "CONFIG_PACKAGE_luci-app-adguardhome": null,
+      "CONFIG_PACKAGE_luci-app-ddns": "y",
+      "CONFIG_PACKAGE_luci-app-docker": "y",
+      "CONFIG_PACKAGE_luci-app-dockerman": null,
+      "CONFIG_PACKAGE_luci-app-homeproxy": null,
+      "CONFIG_PACKAGE_luci-app-openclash": null,
+      "CONFIG_PACKAGE_luci-app-passwall": "y",
+      "CONFIG_PACKAGE_luci-app-passwall2": null,
+      "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray": "y",
+      "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray_Plugin": "y",
+      "CONFIG_PACKAGE_luci-app-sing-box": null,
+      "CONFIG_PACKAGE_luci-app-wireguard": null,
+      "CONFIG_PACKAGE_luci-app-zerotier": "y",
+      "CONFIG_PACKAGE_luci-compat": "y",
+      "CONFIG_PACKAGE_luci-i18n-base-zh-cn": "y",
+      "CONFIG_PACKAGE_luci-lib-jsonc": "y",
+      "CONFIG_PACKAGE_luci-ssl-openssl": "y",
+      "CONFIG_PACKAGE_luci-theme-argon": "y",
+      "CONFIG_PACKAGE_luci-theme-bootstrap": "y",
+      "CONFIG_PACKAGE_microsocks": "y",
+      "CONFIG_PACKAGE_mtr": "y",
+      "CONFIG_PACKAGE_nlbwmon": "y",
+      "CONFIG_PACKAGE_openssh-sftp-server": "y",
+      "CONFIG_PACKAGE_openssl-util": "y",
+      "CONFIG_PACKAGE_resolveip": "y",
+      "CONFIG_PACKAGE_ruby": null,
+      "CONFIG_PACKAGE_sing-box": null,
+      "CONFIG_PACKAGE_sqm-scripts": "y",
+      "CONFIG_PACKAGE_tailscale": "y",
+      "CONFIG_PACKAGE_tcpdump": null,
+      "CONFIG_PACKAGE_tcpdump-mini": "y",
+      "CONFIG_PACKAGE_tcping": "y",
+      "CONFIG_PACKAGE_tini": "y",
+      "CONFIG_PACKAGE_ttyd": "y",
+      "CONFIG_PACKAGE_unzip": "y",
+      "CONFIG_PACKAGE_wireguard-tools": null,
+      "CONFIG_PACKAGE_xray-core": "y",
+      "CONFIG_PACKAGE_xray-plugin": "y",
+      "CONFIG_PACKAGE_zerotier": "y",
+      "CONFIG_TARGET_mediatek_mt7981_DEVICE_h3c_nx30pro_112M": "y"
+    }
+  },
+  "device": "nx30pro",
+  "evidence": {
+    "feed_lock": "feeds-lock.json",
+    "final_config": "final.config",
+    "image_hashes": "images/SHA256SUMS",
+    "logs": [
+      "artifacts.json",
+      "build-plan.json",
+      "build.log",
+      "configure.log",
+      "download.log",
+      "preflight.json"
+    ],
+    "packages": "packages.txt"
+  },
+  "excluded_packages": [
+    {
+      "package": "luci-app-homeproxy",
+      "reason": "Not required by the approved design and not present in the pinned luci feed. PassWall 4.68 stays the only transparent proxy manager."
+    },
+    {
+      "package": "sing-box",
+      "reason": "Not required by the approved design and not present in the pinned packages feed. Recorded as unavailable instead of being substituted for the Xray backend."
+    },
+    {
+      "package": "luci-app-sing-box",
+      "reason": "Not present in the pinned luci feed and not required by the approved design."
+    },
+    {
+      "package": "luci-app-openclash",
+      "reason": "Present in the pinned luci feed, so it has to be excluded explicitly: PassWall stays the only transparent proxy manager."
+    },
+    {
+      "package": "luci-app-passwall2",
+      "reason": "Not present in the pinned luci feed; the design requires PassWall 4.68, not its successor."
+    },
+    {
+      "package": "luci-app-adguardhome",
+      "reason": "Not present in the pinned luci feed and not required by the approved design."
+    },
+    {
+      "package": "luci-app-wireguard",
+      "reason": "Present in the pinned luci feed at applications/luci-app-wireguard with LUCI_DEPENDS:=+wireguard-tools +kmod-wireguard +luci-proto-wireguard, so selecting it would pull the two WireGuard symbols back in. The WireGuard server stays UNRESOLVED on this Linux 5.4 base, and a LuCI page for a module that may not build is worse than no page."
+    },
+    {
+      "package": "tcpdump",
+      "reason": "The full variant installs the same /usr/bin/tcpdump as tcpdump-mini and clashes in the rootfs (check_data_file_clashes, Error 255). Only tcpdump-mini is selected, and the final configuration has to keep it: losing the replacement while the full variant stays excluded would leave the image without packet capture.",
+      "replaced_by": "CONFIG_PACKAGE_tcpdump-mini"
+    },
+    {
+      "package": "dnsmasq",
+      "reason": "define Package/dnsmasq-full sets PROVIDES:=dnsmasq and its install rule copies the same /usr/sbin/dnsmasq as define Package/dnsmasq, so both variants cannot be installed together. dnsmasq-full is the selected variant and the final configuration has to keep it enabled, otherwise the image would have no DNS/DHCP server at all.",
+      "replaced_by": "CONFIG_PACKAGE_dnsmasq-full"
+    },
+    {
+      "package": "luci-app-dockerman",
+      "reason": "A second container manager next to luci-app-docker. luci-app-docker is the management entry of this base."
+    },
+    {
+      "package": "ruby",
+      "reason": "Pulls the Rust toolchain and pushes the build past the runner limit. No requirement needs it."
+    },
+    {
+      "package": "libruby",
+      "reason": "Pulls the Rust toolchain and pushes the build past the runner limit. No requirement needs it."
+    }
+  ],
+  "feeds": [
+    {
+      "id": "packages",
+      "revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309"
+    },
+    {
+      "id": "luci",
+      "revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34"
+    },
+    {
+      "id": "routing",
+      "revision": "a9e43101bb726070cbf81b6225fc0625f4a4a5e5"
+    },
+    {
+      "id": "telephony",
+      "revision": "920fbc5c0a2e4badf51bceff42e9a1e3eb693462"
+    }
+  ],
+  "feeds_checked_out": [
+    {
+      "built_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "id": "packages",
+      "locked_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "repository": "https://github.com/immortalwrt/packages.git"
+    },
+    {
+      "built_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "id": "luci",
+      "locked_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "repository": "https://github.com/immortalwrt/luci.git"
+    },
+    {
+      "built_revision": "a9e43101bb726070cbf81b6225fc0625f4a4a5e5",
+      "id": "routing",
+      "locked_revision": "a9e43101bb726070cbf81b6225fc0625f4a4a5e5",
+      "repository": "https://github.com/openwrt/routing.git"
+    },
+    {
+      "built_revision": "920fbc5c0a2e4badf51bceff42e9a1e3eb693462",
+      "id": "telephony",
+      "locked_revision": "920fbc5c0a2e4badf51bceff42e9a1e3eb693462",
+      "repository": "https://github.com/openwrt/telephony.git"
+    }
+  ],
+  "image": {
+    "artifact_naming": {
+      "exact_name": "UNRESOLVED",
+      "factory_suffix": "factory.bin",
+      "filesystem_segment": "squashfs",
+      "name_shape": "<IMG_PREFIX>-h3c_nx30pro_112M-<fs>-<role>.bin",
+      "note": "include/image.mk of the pinned source: IMAGE_PREFIX := $(IMG_PREFIX)-<profile> and IMAGE_NAME = $(IMAGE_PREFIX)-<fs>-<role file>, with IMG_PREFIX := $(VERSION_DIST_SANITIZED)-$(IMG_PREFIX_VERNUM)$(IMG_PREFIX_VERCODE)$(IMG_PREFIX_EXTRA)$(BOARD)-$(SUBTARGET). The prefix is only known after a real build, so the resolver and manifests/devices/nx30pro.json use the wildcard *h3c_nx30pro_112M-*<role>.bin. Firmware build run 46112863430 compiled to the checksum step and then failed the artifact gate on the older segment-less pattern, which is the evidence for the filesystem segment.",
+      "profile_segment": "h3c_nx30pro_112M",
+      "rule": "include/image.mk of the pinned source: IMAGE_PREFIX := $(IMG_PREFIX)-$(1) and IMAGE_NAME = $(IMAGE_PREFIX)-$(1)-$(2), with IMG_PREFIX := $(VERSION_DIST_SANITIZED)-$(IMG_PREFIX_VERNUM)$(IMG_PREFIX_VERCODE)$(IMG_PREFIX_EXTRA)$(BOARD)-$(SUBTARGET) and BIN_DIR = bin/targets/$(BOARD)/$(SUBTARGET)",
+      "sysupgrade_suffix": "sysupgrade.bin"
+    },
+    "blocksize": "128k",
+    "factory_image": "factory.bin",
+    "factory_role": "The raw UBI image of the 112 MiB ubi partition. check-size refuses it when it exceeds IMAGE_SIZE.",
+    "factory_rule": "append-ubi | check-size $$$$(IMAGE_SIZE)",
+    "image_size": "114688k",
+    "image_size_kib": 114688,
+    "image_size_note": "IMAGE_SIZE := 114688k is the upper bound of the factory image, matching the 112 MiB (0x7000000 = 117440512 bytes = 114688 KiB) ubi partition of the partition contract. Both stay UNRESOLVED until the first real build reports them.",
+    "images_default": "sysupgrade.bin",
+    "images_default_evidence": "target/linux/mediatek/image/Makefile line 19, inside `define Device/Default`: `IMAGES := sysupgrade.bin`. The subtarget default therefore builds the sysupgrade image of every profile, which is why Device/h3c_nx30pro_112M only adds factory.bin to IMAGES, exactly like every other mt7981 profile.",
+    "kernel_in_ubi": true,
+    "pagesize": 2048,
+    "rules_file": "target/linux/mediatek/image/mt7981.mk",
+    "sysupgrade_image": "sysupgrade.bin",
+    "sysupgrade_role": "The sysupgrade tar archive with appended metadata for the LuCI upgrade page and the sysupgrade command. It is not a boot loader image and it is not the factory image.",
+    "sysupgrade_rule": "sysupgrade-tar | append-metadata",
+    "ubinize_opts": "-E 5",
+    "verification": "ported-source",
+    "verification_note": "These rules are the ones devices/nx30pro/patches/0001-mediatek-add-nx30pro-112m-profile.patch adds to target/linux/mediatek/image/mt7981.mk of the pinned source; they were derived from the Galaxian 112M port reference. verify-image-rules compares every field above with the patched file as exact strings, so a foreign profile or an approximate limit fails. No image has been built from them."
+  },
+  "kernel": "5.4",
+  "notes": [
+    "The images are firmware candidates. They were not verified on hardware.",
+    "The partition offsets are NMBM logical addresses, not physical NAND addresses."
+  ],
+  "package_list": "bin/packages/aarch64_cortex-a53/base/6in4_26_all.ipk\nbin/packages/aarch64_cortex-a53/base/busybox_1.33.2-32_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/ca-bundle_20230311-1_all.ipk\nbin/packages/aarch64_cortex-a53/base/ca-certificates_20230311-1_all.ipk\nbin/packages/aarch64_cortex-a53/base/default-settings-chn_1.1-28_all.ipk\nbin/packages/aarch64_cortex-a53/base/default-settings_1.1-28_all.ipk\nbin/packages/aarch64_cortex-a53/base/dnsmasq-full_2.85-54_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/e2fsprogs_1.45.6-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/fdisk_2.36.1-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/firewall_2021-03-23-61db17ed-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/getrandom_2020-10-25-9ef88681-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/ip-full_5.11.0-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/ipset_7.6-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/iptables-mod-fullconenat_2019-10-21-0cf3b48f-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/ipv6helper_1.0-4_all.ipk\nbin/packages/aarch64_cortex-a53/base/jshn_2021-05-16-b14c4688-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/jsonfilter_2018-02-04-c7e938d6-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libblkid1_2.36.1-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libblobmsg-json20210516_2021-05-16-b14c4688-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libbpf0_5.10.10-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libcomerr0_1.45.6-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libelf1_0.180-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libext2fs2_1.45.6-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libfdisk1_2.36.1-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libgmp10_6.2.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libipset13_7.6-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libiwinfo-data_2022-09-22-4a43b0d4-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libiwinfo-lua_2022-09-22-4a43b0d4-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libiwinfo20210430_2022-09-22-4a43b0d4-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libjson-c5_0.15-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libjson-script20210516_2021-05-16-b14c4688-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libltdl7_2.4.6-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/liblua5.1.5_5.1.5-9_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/liblua5.3-5.3_5.3.5-4_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libmbedtls12_2.16.12-21_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libmnl0_1.0.5-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libmount1_2.36.1-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libncurses6_6.2-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libnetfilter-conntrack3_1.0.8-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libnettle8_3.6-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libnfnetlink0_1.0.2-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libnl-tiny2022-05-17_2022-05-17-b5b2ba09-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libopenssl-conf_1.1.1w-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libopenssl1.1_1.1.1w-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libpcap1_1.9.1-3.1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libpcre_8.44-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libreadline8_8.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libsmartcols1_2.36.1-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libss2_1.45.6-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libubox20210516_2021-05-16-b14c4688-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libubus-lua_2021-06-30-4fc532c8-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libubus20210630_2021-06-30-4fc532c8-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libuci-lua_2021-04-14-4b3db117-5_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libuci20130104_2021-04-14-4b3db117-5_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libuclient20201210_2023-04-13-007d9454-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libustream-openssl20201210_2022-12-08-9217ab46-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/libuuid1_2.36.1-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/logd_2020-10-25-9ef88681-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/lua_5.1.5-9_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/mhz_2023-06-17-11aac239-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/mount-utils_2.36.1-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/mtk-smp_1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/netifd_2021-10-30-8f82742c-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/odhcp6c_2021-01-09-53f07e90-16_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/odhcpd-ipv6only_2021-07-18-bc9d317f-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/openssl-util_1.1.1w-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/openwrt-keyring_2022-01-22-57304d01-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/opkg_2021-06-13-1bf042dd-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/ppp-mod-pppoe_2.4.8.git-2020-10-03-6_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/ppp_2.4.8.git-2020-10-03-6_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/procd_2021-03-08-2cfc26f8-6_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/resolveip_2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/rpcd-mod-file_2022-02-19-8d26a1ba-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/rpcd-mod-iwinfo_2022-02-19-8d26a1ba-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/rpcd_2022-02-19-8d26a1ba-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/shellsync_0.2-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/tc-mod-iptables_5.11.0-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/tc-tiny_5.11.0-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/tcpdump-mini_4.9.3-4_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/terminfo_6.2-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/ubox_2020-10-25-9ef88681-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/ubus_2021-06-30-4fc532c8-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/ubusd_2021-06-30-4fc532c8-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/uci_2021-04-14-4b3db117-5_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/uclient-fetch_2023-04-13-007d9454-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/uhttpd-mod-ubus_2021-03-21-15346de8-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/uhttpd_2021-03-21-15346de8-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/urandom-seed_3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/urngd_2023-11-01-44365eb1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/usign_2020-05-23-f1f65026-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/base/zlib_1.2.11-6_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/luci/liblucihttp-lua_2021-06-11-3dc89af4-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/luci/liblucihttp0_2021-06-11-3dc89af4-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-app-ddns_git-23.226.14195-d53cd07_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-app-docker_1_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-app-filetransfer_git-22.138.30080-c7c4c2b_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-app-firewall_git-23.211.61859-0d1a03d_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-app-opkg_git-22.273.29015-e01e38c_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-app-passwall_4.68-1_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-app-zerotier_git-23.003.24878-51a6333_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-base_git-23.098.38725-847bd6b_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-compat_git-22.046.85744-f08a0f6_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-i18n-base-zh-cn_git-23.098.38725-847bd6b_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-i18n-ddns-zh-cn_git-23.090.62029-650e6d2_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-i18n-docker-zh-cn_git-22.126.13616-8a61c1a_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-i18n-filetransfer-zh-cn_git-21.134.64880-4f62c44_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-i18n-firewall-zh-cn_git-23.090.62029-650e6d2_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-i18n-opkg-zh-cn_git-23.090.62029-650e6d2_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-i18n-passwall-zh-cn_git-23.228.34414-1cd4103_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-i18n-zerotier-zh-cn_git-23.351.09498-f7d44ac_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-lib-base_git-20.232.39649-1f6dc29_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-lib-fs_1.0-2_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-lib-ip_git-20.250.76529-62505bd_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-lib-ipkg_git-18.318.71164-4bbe325_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-lib-jsonc_git-22.097.61937-bc85ba5_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-lib-nixio_git-21.181.46264-d45ab81_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-mod-admin-full_git-19.253.48496-3f93650_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-mod-network_git-22.294.33312-2216cc6_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-mod-status_git-23.360.32803-5829eab_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-mod-system_git-23.014.25515-37c9af4_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-proto-ipv6_git-21.148.49484-14511e5_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-proto-ppp_git-21.163.64918-6c6559a_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-ssl-openssl_git-17.031.53232-b6341bd_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-theme-argon_2.3.1_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci-theme-bootstrap_git-22.288.45155-afd0012_all.ipk\nbin/packages/aarch64_cortex-a53/luci/luci_git-20.074.84698-ead5e81_all.ipk\nbin/packages/aarch64_cortex-a53/luci/rpcd-mod-luci_20210614_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/luci/rpcd-mod-rrdns_20170710_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/boost-program_options_1.75.0-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/boost-system_1.75.0-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/boost_1.75.0-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/btrfs-progs_5.11-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/cgi-io_2022-08-10-901b0f04-21_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/cgroupfs-mount_2020-06-26-05494281-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/chinadns-ng_2023.10.28-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/cloudflared_2023.8.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/containerd_1.6.22-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/coreutils-base64_8.32-6_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/coreutils-nohup_8.32-6_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/coreutils_8.32-6_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/curl_7.83.1-20_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/ddns-scripts-cloudflare_2.8.2-13_all.ipk\nbin/packages/aarch64_cortex-a53/packages/ddns-scripts-services_2.8.2-13_all.ipk\nbin/packages/aarch64_cortex-a53/packages/ddns-scripts_2.8.2-13_all.ipk\nbin/packages/aarch64_cortex-a53/packages/dns2socks_2.1-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/dns2tcp_1.1.0-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/docker_20.10.26-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/dockerd_20.10.26-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/etherwake_1.09-5_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/frpc_0.51.2-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/fuse-overlayfs_1.7.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/haproxy_2.2.29-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/iperf3_3.10.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/ipt2socks_1.1.3-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libattr_2.4.48-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libcap_2.43-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libcares_1.18.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libcurl4_7.83.1-20_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libdevmapper_2.03.16-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libev_4.31-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libfuse3-3_3.10.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/liblzo2_2.10-4_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libminiupnpc_2.2.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libnatpmp1_20150609-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libnetwork_2023-04-26-3f004841-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libnghttp2-14_1.43.0-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libpcre2_10.36-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libseccomp_2.5.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libsodium_1.0.18-2022-02-27-2e9b4c47-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libudns_0.4-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libuv1_1.40.0-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/libwebsockets-full_3.1.0-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/microsocks_1.0.3-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/mtr_0.94-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/nlbwmon_2020-04-11.1-34a18876-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/openssh-sftp-server_8.4p1-4_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/runc_1.1.8-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/shadowsocks-libev-config_3.3.5-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/shadowsocks-libev-ss-local_3.3.5-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/shadowsocks-libev-ss-redir_3.3.5-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/shadowsocks-libev-ss-server_3.3.5-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/shadowsocks-rust-sslocal_1.17.1-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/shadowsocksr-libev-ssr-local_2.5.6-9_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/shadowsocksr-libev-ssr-redir_2.5.6-9_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/simple-obfs-client_0.0.5-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/sqm-scripts_1.5.1-1_all.ipk\nbin/packages/aarch64_cortex-a53/packages/tailscale_1.32.3-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/tailscaled_1.32.3-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/tcping_0.3-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/tini_0.19.0-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/trojan-plus_10.0.3-2_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/ttyd_1.6.3-3_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/unzip_6.0-8_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/v2ray-core_5.7.0-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/v2ray-plugin_5.7.0-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/wget-ssl_1.21.4-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/xray-core_1.8.3-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/xray-plugin_1.8.3-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/zerotier_1.12.2-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/zoneinfo-asia_2023c-1_aarch64_cortex-a53.ipk\nbin/packages/aarch64_cortex-a53/packages/zoneinfo-core_2023c-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/autocore-arm_41_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/base-files_1566-r20657-740103d655_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/block-mount_2023-05-28-3a07943e-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/dropbear_2020.81-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/fstools_2023-05-28-3a07943e-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/fwtool_2019-11-12-8f7fe925-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/ip6tables-mod-nat_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/ip6tables_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/iptables-mod-conntrack-extra_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/iptables-mod-extra_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/iptables-mod-ipopt_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/iptables-mod-iprange_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/iptables-mod-tproxy_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/iptables_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kernel_5.4.284-1-945b3c3e4ea4b53ebba673de62afb909_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-asn1-decoder_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-br-netfilter_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-acompress_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-aead_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-arc4_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-authenc_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-crc32c_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-ecb_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-hash_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-manager_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-null_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-pcompress_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-sha1_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-crypto-user_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-cryptodev_5.4.284+1.12-mediatek-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-dax_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-dm_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-dummy_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-fs-btrfs_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-fuse_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-gpio-button-hotplug_5.4.284-3_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ifb_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ikconfig_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ip6tables_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-conntrack-extra_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-conntrack_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-core_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-extra_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-fullconenat_5.4.284+2019-10-21-0cf3b48f-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-ipopt_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-iprange_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-ipset_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-nat6_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-nat_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-raw_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ipt-tproxy_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-iptunnel4_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-iptunnel_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-leds-gpio_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-lib-crc-ccitt_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-lib-crc32c_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-lib-lzo_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-lib-raid6_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-lib-textsearch_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-lib-xor_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-lib-zlib-deflate_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-lib-zlib-inflate_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-lib-zstd_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-macvlan_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-mppe_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-conntrack-netlink_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-conntrack6_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-conntrack_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-ipt6_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-ipt_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-ipvs_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-nat6_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-nat_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-nathelper-extra_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-nathelper_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-reject6_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nf-reject_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-nfnetlink_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-ppp_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-pppoe_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-pppox_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-sched-cake_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-sched-core_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-sit_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-slhc_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-tun_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/kmod-veth_5.4.284-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/libatomic1_8.4.0-3_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/libc_1.1.24-3_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/libgcc1_8.4.0-3_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/libip4tc2_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/libip6tc2_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/libpthread_1.1.24-3_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/librt_1.1.24-3_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/libstdcpp6_8.4.0-3_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/libxtables12_1.8.7-2_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/mtd_26_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/ubi-utils_2.1.2-1_aarch64_cortex-a53.ipk\nbin/targets/mediatek/mt7981/packages/uboot-envtools_2021.01-46_aarch64_cortex-a53.ipk\n",
+  "package_table": [
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "LuCI itself is a web server and admin framework, not a network service; the services it manages are switched off by the first boot defaults.",
+      "enabled_by_default": false,
+      "feed": "luci",
+      "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "gate": "hard",
+      "package": "luci",
+      "provider_path": "collections/luci/Makefile",
+      "requirement": "LuCI web interface",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_luci"
+      ],
+      "version": null,
+      "version_evidence": "The collection Makefile defines no PKG_VERSION; LuCI packages take the release of the feed checkout.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-ssl-openssl=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. The 3 dependencies the lock enumerates for it are =y in the same file. Configuration evidence only: the package was never compiled.",
+      "dependencies": [
+        "luci",
+        "libustream-openssl",
+        "openssl-util"
+      ],
+      "detail": "LUCI_DEPENDS:=+luci +libustream-openssl +openssl-util, read at the pinned luci commit. Both TLS providers come from the base tree.",
+      "enabled_by_default": false,
+      "feed": "luci",
+      "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "gate": "hard",
+      "package": "luci-ssl-openssl",
+      "provider_path": "collections/luci-ssl-openssl/Makefile",
+      "requirement": "HTTPS access to the web interface",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_luci-ssl-openssl"
+      ],
+      "version": null,
+      "version_evidence": "The collection Makefile defines no PKG_VERSION.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-i18n-base-zh-cn=y and CONFIG_LUCI_LANG_zh_Hans=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "The translation packages are HIDDEN with DEFAULT:=LUCI_LANG_zh_Hans||(ALL&&m) (luci.mk LuciTranslation, called with LUCI_LC_ALIAS.zh_Hans=zh-cn), so the language switch CONFIG_LUCI_LANG_zh_Hans pulls the zh-cn translation of every installed LuCI package; the per application luci-i18n-*-zh-cn packages are therefore not listed individually in devices/nx30pro/config.config. Both symbols are audited in the final .config.",
+      "enabled_by_default": false,
+      "feed": "luci",
+      "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "gate": "hard",
+      "package": "luci-i18n-base-zh-cn",
+      "provider_path": "modules/luci-base/po/zh_Hans",
+      "requirement": "Simplified Chinese interface language",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_luci-i18n-base-zh-cn",
+        "CONFIG_LUCI_LANG_zh_Hans"
+      ],
+      "version": null,
+      "version_evidence": "Generated package: luci.mk defines Package/luci-i18n-$(LUCI_BASENAME)-$(1) with LUCI_LANG.zh_Hans=\u7b80\u4f53\u4e2d\u6587 and LUCI_LC_ALIAS.zh_Hans=zh-cn, so no PKG_VERSION exists for it.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-theme-argon=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "luci",
+      "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "gate": "hard",
+      "package": "luci-theme-argon",
+      "provider_path": "themes/luci-theme-argon/Makefile",
+      "requirement": "Argon theme",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_luci-theme-argon"
+      ],
+      "version": "2.3.1",
+      "version_evidence": "themes/luci-theme-argon/Makefile: PKG_VERSION:=2.3.1 and PKG_RELEASE:=20230420 at the pinned luci commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-theme-bootstrap=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "The luci collection already depends on luci-theme-bootstrap, so the fallback theme is present whenever LuCI is.",
+      "enabled_by_default": false,
+      "feed": "luci",
+      "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "gate": "hard",
+      "package": "luci-theme-bootstrap",
+      "provider_path": "themes/luci-theme-bootstrap/Makefile",
+      "requirement": "Bootstrap fallback theme",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_luci-theme-bootstrap"
+      ],
+      "version": null,
+      "version_evidence": "The theme Makefile defines no PKG_VERSION and an empty LUCI_DEPENDS.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-app-passwall=y and CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray=y and CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray_Plugin=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. The 24 dependencies the lock enumerates for it are =y in the same file. Configuration evidence only: the package was never compiled.",
+      "dependencies": [
+        "coreutils",
+        "coreutils-base64",
+        "coreutils-nohup",
+        "curl",
+        "chinadns-ng",
+        "dns2socks",
+        "dns2tcp",
+        "ip-full",
+        "libuci-lua",
+        "lua",
+        "luci-compat",
+        "luci-lib-jsonc",
+        "microsocks",
+        "resolveip",
+        "tcping",
+        "unzip",
+        "ipset",
+        "ipt2socks",
+        "kmod-ipt-nat",
+        "iptables-mod-conntrack-extra",
+        "iptables-mod-iprange",
+        "iptables-mod-tproxy",
+        "xray-core",
+        "xray-plugin"
+      ],
+      "detail": "LUCI_DEPENDS was read in full at the pinned luci commit; every direct dependency above resolves in dependency_index. The Xray backend is selected through CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray and ..._INCLUDE_Xray_Plugin, which pull xray-core and xray-plugin. The service stays disabled until a deployment configuration exists.",
+      "enabled_by_default": false,
+      "feed": "luci",
+      "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "gate": "hard",
+      "package": "luci-app-passwall",
+      "provider_path": "applications/luci-app-passwall/Makefile",
+      "requirement": "transparent proxy manager, pinned to 4.68",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_luci-app-passwall",
+        "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray",
+        "CONFIG_PACKAGE_luci-app-passwall_INCLUDE_Xray_Plugin"
+      ],
+      "version": "4.68-1",
+      "version_evidence": "applications/luci-app-passwall/Makefile at the pinned luci commit: PKG_VERSION:=4.68-1 with an empty PKG_RELEASE. This is the exact 4.68 the approved design requires.",
+      "version_pinned": true
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_xray-core=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle. The Go toolchain requirement of this package on the 21.02 base is one of the things the defconfig probe has to prove.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "hard",
+      "package": "xray-core",
+      "provider_path": "net/xray-core/Makefile",
+      "requirement": "PassWall proxy core",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_xray-core"
+      ],
+      "version": "1.8.3",
+      "version_evidence": "net/xray-core/Makefile: PKG_VERSION:=1.8.3, PKG_RELEASE:=1 at the pinned packages commit. The design pins PassWall, not Xray, so this version is recorded, not enforced.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_xray-plugin=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "hard",
+      "package": "xray-plugin",
+      "provider_path": "net/xray-plugin/Makefile",
+      "requirement": "PassWall plugin set",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_xray-plugin"
+      ],
+      "version": "1.8.3",
+      "version_evidence": "net/xray-plugin/Makefile: PKG_VERSION:=1.8.3, PKG_RELEASE:=1 at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_ddns-scripts=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "DEPENDS:=+ddns-scripts-services. The provider and the domain are entered at deployment time and never enter the image.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "hard",
+      "package": "ddns-scripts",
+      "provider_path": "net/ddns-scripts/Makefile",
+      "requirement": "DDNS scripts",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_ddns-scripts"
+      ],
+      "version": "2.8.2",
+      "version_evidence": "net/ddns-scripts/Makefile: PKG_VERSION:=2.8.2, PKG_RELEASE:=13 at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-app-ddns=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "luci",
+      "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "gate": "hard",
+      "package": "luci-app-ddns",
+      "provider_path": "applications/luci-app-ddns/Makefile",
+      "requirement": "DDNS web management",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_luci-app-ddns"
+      ],
+      "version": null,
+      "version_evidence": "The application Makefile defines no PKG_VERSION; it inherits the LuCI release.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_tailscale=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "DEPENDS+= +ca-bundle +kmod-tun and +tailscaled. The hard gate is the daemon and its command line client. luci-app-tailscale does not exist anywhere in the pinned luci feed, so the overlay network is managed with the shipped client and the missing web management stays recorded in unresolved instead of being silently dropped.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "hard",
+      "package": "tailscale",
+      "provider_path": "net/tailscale/Makefile",
+      "requirement": "overlay network, Tailscale",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_tailscale"
+      ],
+      "version": "1.32.3",
+      "version_evidence": "net/tailscale/Makefile: PKG_VERSION:=1.32.3, PKG_RELEASE:=1 at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_zerotier=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "DEPENDS:=+libpthread +libstdcpp +kmod-tun +ip +libminiupnpc +libnatpmp +libatomic.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "hard",
+      "package": "zerotier",
+      "provider_path": "net/zerotier/Makefile",
+      "requirement": "overlay network, ZeroTier",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_zerotier"
+      ],
+      "version": "1.12.2",
+      "version_evidence": "net/zerotier/Makefile: PKG_VERSION:=1.12.2, PKG_RELEASE:=1 at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-app-zerotier=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "luci",
+      "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "gate": "hard",
+      "package": "luci-app-zerotier",
+      "provider_path": "applications/luci-app-zerotier/Makefile",
+      "requirement": "ZeroTier web management",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_luci-app-zerotier"
+      ],
+      "version": null,
+      "version_evidence": "The application Makefile defines no PKG_VERSION.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_dockerd=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. The 14 dependencies the lock enumerates for it are =y in the same file. Configuration evidence only: the package was never compiled.",
+      "dependencies": [
+        "btrfs-progs",
+        "ca-certificates",
+        "containerd",
+        "libdevmapper",
+        "libnetwork",
+        "tini",
+        "libseccomp",
+        "iptables-mod-extra",
+        "kmod-br-netfilter",
+        "kmod-ikconfig",
+        "kmod-nf-conntrack-netlink",
+        "kmod-nf-ipvs",
+        "kmod-nf-nat",
+        "kmod-veth"
+      ],
+      "detail": "DEPENDS was read in full at the pinned packages commit; every direct dependency above resolves in dependency_index. Docker is a hard gate of the approved design and is never excluded. The daemon is switched off by the first boot defaults and its storage driver stays UNRESOLVED until a device test.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "hard",
+      "package": "dockerd",
+      "provider_path": "utils/dockerd/Makefile",
+      "requirement": "container engine daemon",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_dockerd"
+      ],
+      "version": "20.10.26",
+      "version_evidence": "utils/dockerd/Makefile: PKG_VERSION:=20.10.26, PKG_RELEASE:=1, PKG_BUILD_DEPENDS:=golang/host at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_docker=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "DEPENDS:=$(GO_ARCH_DEPENDS) only.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "hard",
+      "package": "docker",
+      "provider_path": "utils/docker/Makefile",
+      "requirement": "container command line client",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_docker"
+      ],
+      "version": "20.10.26",
+      "version_evidence": "utils/docker/Makefile: PKG_VERSION:=20.10.26, PKG_RELEASE:=1 at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_luci-app-docker=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "luci",
+      "feed_revision": "5829eabba50ec0afa17d2ee486bc90dc15180c34",
+      "gate": "hard",
+      "package": "luci-app-docker",
+      "provider_path": "applications/luci-app-docker/Makefile",
+      "requirement": "container web management",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_luci-app-docker"
+      ],
+      "version": "1",
+      "version_evidence": "applications/luci-app-docker/Makefile: PKG_VERSION:=1 at the pinned luci commit. The feed also carries a separate luci-app-dockerman, which is excluded so that only one management entry ships.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_fuse-overlayfs=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "DEPENDS:=+libfuse3. Whether the driver really works on the final writable space is a device test and stays UNRESOLVED.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "hard",
+      "package": "fuse-overlayfs",
+      "provider_path": "utils/fuse-overlayfs/Makefile",
+      "requirement": "container storage driver supported by this base",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_fuse-overlayfs"
+      ],
+      "version": "1.7.1",
+      "version_evidence": "utils/fuse-overlayfs/Makefile: PKG_VERSION:=1.7.1, PKG_RELEASE:=$(AUTORELEASE) at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_cloudflared=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "DEPENDS:=$(GO_ARCH_DEPENDS) +ca-bundle. No LuCI application for cloudflared exists in any locked feed, so the tunnel is configured from the command line at deployment time, the service stays disabled until a configuration file exists and the tunnel token never enters the image or the repository.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "hard",
+      "package": "cloudflared",
+      "provider_path": "net/cloudflared/Makefile",
+      "requirement": "Argo tunnel",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_cloudflared"
+      ],
+      "version": "2023.8.1",
+      "version_evidence": "net/cloudflared/Makefile: PKG_VERSION:=2023.8.1, PKG_RELEASE:=1 at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_ddns-scripts-cloudflare=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "optional",
+      "package": "ddns-scripts-cloudflare",
+      "provider_path": "net/ddns-scripts/Makefile",
+      "requirement": "Cloudflare DDNS provider",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_ddns-scripts-cloudflare"
+      ],
+      "version": "2.8.2",
+      "version_evidence": "Subpackage of net/ddns-scripts, PKG_VERSION:=2.8.2; the subpackage PROVIDES:=ddns-scripts_cloudflare.com-v4.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_frpc=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "optional",
+      "package": "frpc",
+      "provider_path": "net/frp/Makefile",
+      "requirement": "FRPC reverse proxy client",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_frpc"
+      ],
+      "version": "0.51.2",
+      "version_evidence": "net/frp/Makefile: PKG_VERSION:=0.51.2, PKG_RELEASE:=1; define Package/frpc at the pinned packages commit. The feed also carries a separate net/xfrpc 2.6.633, which is not the package recorded here.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_dnsmasq-full=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "Selecting dnsmasq-full replaces the default dnsmasq variant; the two cannot be enabled at the same time.",
+      "enabled_by_default": false,
+      "feed": "base",
+      "feed_revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "gate": "optional",
+      "package": "dnsmasq-full",
+      "provider_path": "package/network/services/dnsmasq/Makefile",
+      "requirement": "full dnsmasq feature set",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_dnsmasq-full"
+      ],
+      "version": null,
+      "version_evidence": "define Package/dnsmasq-full in the base tree at the pinned source commit; the variant shares the PKG_VERSION of the dnsmasq Makefile. The config symbol is hyphenated (CONFIG_PACKAGE_dnsmasq-full), which the config parser has to keep intact.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_sqm-scripts=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "optional",
+      "package": "sqm-scripts",
+      "provider_path": "net/sqm-scripts/Makefile",
+      "requirement": "SQM QoS",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_sqm-scripts"
+      ],
+      "version": "1.5.1",
+      "version_evidence": "net/sqm-scripts/Makefile: PKG_VERSION:=1.5.1, PKG_RELEASE:=1 at the pinned packages commit. The LuCI application luci-app-sqm exists in the same generation of the luci feed but is not part of the reported requirement.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_nlbwmon=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "The matching luci-app-nlbwmon exists in the pinned luci feed.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "optional",
+      "package": "nlbwmon",
+      "provider_path": "net/nlbwmon/Makefile",
+      "requirement": "traffic monitor",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_nlbwmon"
+      ],
+      "version": null,
+      "version_evidence": "net/nlbwmon/Makefile has PKG_RELEASE:=3 and PKG_SOURCE_VERSION:=34a188769750927d839ad27fbfc90c973fe7bb06 but no PKG_VERSION, so no semver can be recorded for it. Guessing one is refused; the source version above is the only identity this package has.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_etherwake=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "optional",
+      "package": "etherwake",
+      "provider_path": "net/etherwake/Makefile",
+      "requirement": "wake on LAN",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_etherwake"
+      ],
+      "version": "1.09",
+      "version_evidence": "net/etherwake/Makefile: PKG_VERSION:=1.09, PKG_RELEASE:=5 at the pinned packages commit. The matching luci-app-wol exists in the pinned luci feed.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_ttyd=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "A web terminal is an open management surface. It is reported, not enabled: the first boot defaults keep it off and the design forbids a web terminal in the boot loader recovery interface.",
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "optional",
+      "package": "ttyd",
+      "provider_path": "utils/ttyd/Makefile",
+      "requirement": "web terminal for diagnostics",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_ttyd"
+      ],
+      "version": "1.6.3",
+      "version_evidence": "utils/ttyd/Makefile: PKG_VERSION:=1.6.3, PKG_RELEASE:=3 at the pinned packages commit. The matching luci-app-ttyd exists in the pinned luci feed.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_openssh-sftp-server=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "optional",
+      "package": "openssh-sftp-server",
+      "provider_path": "net/openssh/Makefile",
+      "requirement": "SFTP server",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_openssh-sftp-server"
+      ],
+      "version": "8.4p1",
+      "version_evidence": "net/openssh/Makefile: PKG_VERSION:=8.4p1, PKG_RELEASE:=4, define Package/openssh-sftp-server at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_tcpdump-mini=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "detail": "The mini variant is recorded deliberately. Both variants install /usr/bin/tcpdump, so enabling the full tcpdump next to it produces a rootfs file clash; only tcpdump-mini may be selected.",
+      "enabled_by_default": false,
+      "feed": "base",
+      "feed_revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+      "gate": "optional",
+      "package": "tcpdump-mini",
+      "provider_path": "package/network/utils/tcpdump/Makefile",
+      "requirement": "packet capture",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_tcpdump-mini"
+      ],
+      "version": null,
+      "version_evidence": "define Package/tcpdump and define Package/tcpdump-mini in the base tree at the pinned source commit; the mini variant shares the install rule of the full one.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_iperf3=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "optional",
+      "package": "iperf3",
+      "provider_path": "net/iperf3/Makefile",
+      "requirement": "throughput measurement",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_iperf3"
+      ],
+      "version": "3.10.1",
+      "version_evidence": "net/iperf3/Makefile: PKG_VERSION:=3.10.1, PKG_RELEASE:=1 at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "defconfig_evidence": "probe run 46108752994, probe/final.config of the nx30pro-firmware-defconfig-probe artifact: CONFIG_PACKAGE_mtr=y after a real `make defconfig` of the patched pinned source with the four locked feeds installed; probe/config-audit.json reports no error. Configuration evidence only: the package was never compiled.",
+      "dependencies": [],
+      "enabled_by_default": false,
+      "feed": "packages",
+      "feed_revision": "e09f3c7d1903cfe7f523e209ab3ec778013ba309",
+      "gate": "optional",
+      "package": "mtr",
+      "provider_path": "net/mtr/Makefile",
+      "requirement": "route diagnostics",
+      "status": "available",
+      "symbols": [
+        "CONFIG_PACKAGE_mtr"
+      ],
+      "version": "0.94",
+      "version_evidence": "net/mtr/Makefile: PKG_VERSION:=0.94, PKG_RELEASE:=1 at the pinned packages commit.",
+      "version_pinned": false
+    },
+    {
+      "dependencies": [],
+      "detail": "The earlier lock claimed this 5.4 base carries no WireGuard module. That claim is wrong and is corrected here: the pinned hanwckf tree ships target/linux/generic/backport-5.4/080-wireguard-* backport patches, defines KernelPackage/wireguard (drivers/net/wireguard/wireguard.ko) in package/kernel/linux/modules/netsupport.mk and carries wireguard-tools 1.0.20210914. What is not proven is that it builds and runs on mediatek/mt7981: target/linux/generic/config-5.4 ships `# CONFIG_WIREGUARD is not set`, so the module is not enabled by default. Probe run 46108752994 adds one negative fact and nothing else: both CONFIG_PACKAGE_kmod-wireguard and CONFIG_PACKAGE_wireguard-tools are `is not set` in probe/final.config, i.e. the package stays out of the image, which is not evidence that it would build. The requirement therefore stays UNRESOLVED instead of being recorded as either available or impossible.",
+      "enabled_by_default": false,
+      "feed": null,
+      "feed_revision": null,
+      "gate": "optional",
+      "package": "wireguard",
+      "provider_path": null,
+      "requirement": "VPN server, WireGuard",
+      "status": "UNRESOLVED",
+      "symbols": [
+        "CONFIG_PACKAGE_kmod-wireguard",
+        "CONFIG_PACKAGE_wireguard-tools"
+      ],
+      "version": "1.0.20210914",
+      "version_evidence": "package/network/utils/wireguard-tools/Makefile at the pinned source commit: PKG_VERSION:=1.0.20210914, PKG_RELEASE:=$(AUTORELEASE). The kernel side is define KernelPackage/wireguard in package/kernel/linux/modules/netsupport.mk.",
+      "version_pinned": false
+    },
+    {
+      "dependencies": [],
+      "detail": "sing-box does not exist in the packages feed at the pinned commit, and luci-app-sing-box does not exist in the luci feed. Probe run 46108752994 confirms it against the real tree: probe/final.config carries no sing-box symbol at all, so the configuration audit reports this entry as `unsymbolled` instead of vacuously enabled. Modern releases need a Go toolchain generation this 21.02 base does not provide, and PassWall 4.68 offers the Xray backend only. The approved design does not require sing-box and explicitly excludes it together with HomeProxy, OpenClash, PassWall2 and AdGuard Home, so the transparent proxy requirement is met with Xray and the difference is recorded here instead of shipping a second proxy manager.",
+      "feed": null,
+      "feed_revision": null,
+      "gate": "optional",
+      "package": "sing-box",
+      "provider_path": null,
+      "requirement": "sing-box backend",
+      "status": "unavailable",
+      "symbols": [],
+      "version": null,
+      "version_evidence": null,
+      "version_pinned": false
+    }
+  ],
+  "partition_table": [
+    {
+      "label": "BL2",
+      "offset": 0,
+      "size": 1048576
+    },
+    {
+      "label": "u-boot-env",
+      "offset": 1048576,
+      "size": 524288
+    },
+    {
+      "label": "Factory",
+      "offset": 1572864,
+      "size": 2097152
+    },
+    {
+      "label": "FIP",
+      "offset": 3670016,
+      "size": 2097152
+    },
+    {
+      "label": "ubi",
+      "offset": 5767168,
+      "size": 117440512
+    }
+  ],
+  "product": "H3C Magic NX30 Pro",
+  "source_repository": "https://github.com/hanwckf/immortalwrt-mt798x",
+  "source_revision": "740103d655bcee6da7bc3b49b1cfdfdee4cd5bb6",
+  "status": "candidate-not-verified-on-device",
+  "target": {
+    "device_tree": "mt7981-h3c-nx30pro-112M",
+    "device_tree_file": "target/linux/mediatek/files-5.4/arch/arm64/boot/dts/mediatek/mt7981-h3c-nx30pro-112M.dts",
+    "evidence": "A recursive search for 'nx30' under target/linux/mediatek of the pinned commit returns only the five stock files (image/mt7981.mk Device/h3c_nx30pro with IMAGE_SIZE 65536k at lines 644-659, files-5.4/.../mt7981-h3c-nx30pro.dts, mt7981/base-files/etc/board.d/01_leds, 02_network, lib/upgrade/platform.sh). There is no 112M profile and no 112M device tree upstream, so devices/nx30pro/patches/0001-mediatek-add-nx30pro-112m-profile.patch ports both from the Galaxian reference. The pinned tree has no mt7981-h3c-nx30pro-base.dtsi, which the reference 112M device tree includes, so the ported device tree keeps the shared board nodes of the pinned stock device tree inline and replaces only the NMBM partition table with the 112M one. SUPPORTED_DEVICES stays h3c,nx30pro, which is why the board.d files of the pinned source match the ported device tree unchanged.",
+    "kernel_config": "kernel-bin | lzma | fit lzma",
+    "profile": "h3c_nx30pro_112M",
+    "profile_symbol": "CONFIG_TARGET_mediatek_mt7981_DEVICE_h3c_nx30pro_112M=y",
+    "subtarget": "mt7981",
+    "supported_devices": "h3c,nx30pro",
+    "target": "mediatek",
+    "verification": "ported-by-device-patch",
+    "verification_note": "The profile is not part of the pinned upstream commit. devices/nx30pro/patches/0001-mediatek-add-nx30pro-112m-profile.patch adds it, and firmware_lock.py verify-device-tree and verify-image-rules compare the patched tree with this lock. Probe run 46108752994 went past the static comparison: it applied both device patches to a real checkout of the pinned commit, ran a real `make defconfig` on that patched tree and probe/final.config selects CONFIG_TARGET_mediatek_mt7981_DEVICE_h3c_nx30pro_112M=y as the only mt7981 profile. `make defconfig` parses the image rules but compiles neither the device tree nor an image, and no device has been touched."
+  }
+}

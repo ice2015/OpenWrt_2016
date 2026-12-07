@@ -1,0 +1,185 @@
+{
+  "device": "ax6s",
+  "device_status": "planned",
+  "display_name": "Xiaomi Redmi AX6S (RB03)",
+  "source": "immortalwrt-25.12",
+  "repository": "https://github.com/immortalwrt/immortalwrt.git",
+  "revision": "b1088b5661bf257b3e89f8537df906a67b8e7289",
+  "kernel": "6.12",
+  "feeds": [
+    {
+      "id": "luci",
+      "repository": "https://github.com/immortalwrt/luci.git",
+      "branch": "openwrt-25.12",
+      "revision": "289da3f6a822befafe96cf2142215219db9f42ae",
+      "revision_date": "2026-11-24T03:06:35Z"
+    },
+    {
+      "id": "packages",
+      "repository": "https://github.com/immortalwrt/packages.git",
+      "branch": "openwrt-25.12",
+      "revision": "3f37537ae8f410bd300852330a0e540d71c70a95",
+      "revision_date": "2026-11-24T03:03:49Z"
+    },
+    {
+      "id": "routing",
+      "repository": "https://github.com/openwrt/routing.git",
+      "branch": "openwrt-25.12",
+      "revision": "bfe1c696846e6c5bf69df97d155f639879cf9729",
+      "revision_date": "2026-11-23T00:53:30Z"
+    },
+    {
+      "id": "telephony",
+      "repository": "https://github.com/openwrt/telephony.git",
+      "branch": "openwrt-25.12",
+      "revision": "c58ec5a6703966dcccb53d0919698c8aba3a9ef5",
+      "revision_date": "2026-10-27T16:08:14Z"
+    },
+    {
+      "id": "video",
+      "repository": "https://github.com/openwrt/video.git",
+      "branch": "openwrt-25.12",
+      "revision": "094bf58da6682f895255a35a84349a79dab4bf95",
+      "revision_date": "2025-11-27T11:18:29Z"
+    }
+  ],
+  "variant": "full",
+  "package_set": "full",
+  "target": "mediatek",
+  "subtarget": "mt7622",
+  "profile": "xiaomi_redmi-router-ax6s",
+  "config_layers": [
+    "configs/common/packages/full.config",
+    "configs/common/packages/sources/immortalwrt-25.12.config",
+    "configs/common/base.config",
+    "configs/common/packages.config",
+    "configs/distributions/immortalwrt.config",
+    "devices/ax6s/config.config"
+  ],
+  "package_fragments": [
+    "configs/common/packages/full.config",
+    "configs/common/packages/sources/immortalwrt-25.12.config"
+  ],
+  "patch_layers": [],
+  "overlay_layers": [],
+  "feed_layers": [],
+  "image": {
+    "image_size_kib": 117248,
+    "roles": [
+      {
+        "id": "sysupgrade",
+        "suffix": "sysupgrade.itb",
+        "rule": "",
+        "purpose": "The sysupgrade image of the upstream profile. It carries the kernel and the root filesystem in one FIT image."
+      },
+      {
+        "id": "factory",
+        "suffix": "factory.bin",
+        "rule": "",
+        "purpose": "The factory image of the upstream profile. It prepends the ubi-loader of the device, so it is 512 KiB larger than the ubi partition."
+      },
+      {
+        "id": "ubi-loader",
+        "suffix": "ubi-loader.itb",
+        "rule": "",
+        "purpose": "The in-tree U-Boot FIT loader (uboot-mediatek) for the 512 KiB ubi-loader partition."
+      }
+    ]
+  },
+  "partition_contract": {
+    "address_space": "physical",
+    "unit": "bytes",
+    "complete": true,
+    "partitions": [
+      {
+        "label": "Preloader",
+        "offset": 0,
+        "size": 524288
+      },
+      {
+        "label": "ATF",
+        "offset": 524288,
+        "size": 262144
+      },
+      {
+        "label": "u-boot",
+        "offset": 786432,
+        "size": 524288
+      },
+      {
+        "label": "u-boot-env",
+        "offset": 1310720,
+        "size": 262144
+      },
+      {
+        "label": "bdata",
+        "offset": 1572864,
+        "size": 262144
+      },
+      {
+        "label": "factory",
+        "offset": 1835008,
+        "size": 524288
+      },
+      {
+        "label": "crash",
+        "offset": 2359296,
+        "size": 262144
+      },
+      {
+        "label": "crash_log",
+        "offset": 2621440,
+        "size": 262144
+      },
+      {
+        "label": "ubi-loader",
+        "offset": 2883584,
+        "size": 524288
+      },
+      {
+        "label": "ubi",
+        "offset": 3407872,
+        "size": 120061952
+      }
+    ],
+    "note": "The upstream fixed partition layout. This device does not use NMBM, so the offsets are the real flash offsets."
+  },
+  "artifact_patterns": [
+    "bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*factory.bin",
+    "bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*sysupgrade.itb",
+    "bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*ubi-loader.itb"
+  ],
+  "images": [
+    {
+      "file": "immortalwrt-mediatek-mt7622-xiaomi_redmi-router-ax6s-factory.bin",
+      "size": 44171264,
+      "sha256": "322a6898604e269075698c014ca95338980474ef290d7e9923539c8c3b4c8a3f"
+    },
+    {
+      "file": "immortalwrt-mediatek-mt7622-xiaomi_redmi-router-ax6s-initramfs-recovery.itb",
+      "size": 32571392,
+      "sha256": "380150b671b5dd3d029979310550876b82a35fec8c5c98572a7b7788bb9b3453"
+    },
+    {
+      "file": "immortalwrt-mediatek-mt7622-xiaomi_redmi-router-ax6s-squashfs-sysupgrade.itb",
+      "size": 41316975,
+      "sha256": "8b17381282ff654ad33d2703b6ba41e98c98e0dcf2d054df943a0c8966914f0d"
+    },
+    {
+      "file": "immortalwrt-mediatek-mt7622-xiaomi_redmi-router-ax6s-ubi-loader.itb",
+      "size": 251360,
+      "sha256": "05732b6dae02de04ab4d1ec57a29226940057cbb9f4fa8691da9a3523626ed89"
+    },
+    {
+      "file": "mt7622-ram-1ddr-bl2.bin",
+      "size": 54488,
+      "sha256": "ae7d4daa2bf2ae1d915847e0a7018749bffa6975e352ed17cfe4899eef1b999b"
+    },
+    {
+      "file": "mt7622-ram-2ddr-bl2.bin",
+      "size": 54488,
+      "sha256": "dbe023582d3168a5856674523ee35f787124b1cf018748e41f8dfd12e36f906e"
+    }
+  ],
+  "candidate": true
+}
