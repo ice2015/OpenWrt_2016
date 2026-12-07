@@ -192,6 +192,18 @@ common → distribution → device → local
 - **修复**：`devices/tr3000/build/build-lite.sh` 把本次构建的 `bin/packages/<arch>/{base,packages,luci,routing,telephony}` 与 `bin/targets/.../packages` 连同 `key-build.pub` 一起放进 artifact 的 `package-repo/`；架构名从最终 `.config` 的 `CONFIG_TARGET_ARCH_PACKAGES` 读取，不硬编码。
 - **验证**：artifact 含 `package-repo/arch/*/Packages.gz` 与 `key-build.pub`；启用方式与 Full 相同：内网 HTTP 提供仓库 → 改写 `/etc/opkg/distfeeds.conf` → 公钥按 usign 约定（base64 解码后 bytes[2:10] 的 hex）放入 `/etc/opkg/keys/<keyid>` → `opkg update`，`check_signature` 保持开启。
 
+### GitHub Actions `ubuntu-latest` 缺少 `python3-distutils`
+
+- **症状**：`Install the build prerequisites` 步骤报错 `E: Package 'python3-distutils' has no installation candidate`（退出码 `100`）。
+- **已确认根因**：`ubuntu-latest` 升级至 Ubuntu 24.04/26.04（`resolute`）后移除了 `python3-distutils`，而 OpenWrt/ImmortalWrt `include/prereq-build.mk` 仍将其作为硬性前置门禁。
+- **修复**：所有固件与 U-Boot 编译 Job 的 `runs-on` 固定为 `ubuntu-22.04`（并在 `tests/workflows/test_workflows.py` 断言），避免使用漂移的 `ubuntu-latest`。
+
+### `bl-mt798x-dhcpd`（`uboot-mtk-20250711`）Kconfig 符号核实与默认布局补丁
+
+- **症状**：`U-Boot config gate failed`（例如误查 `CONFIG_ENV_MTD_NAME` 报 `got None`），或锁文件写了 `default_label: "immortalwrt-112m"` 但 `mtd_layout.c` 仍默认引导 `"default"`。
+- **已确认根因**：`uboot-mtk-20250711` 实际环境分区符号为 `CONFIG_ENV_MTD_DEV`（非 `CONFIG_ENV_MTD_NAME`），telnet 符号为 `CONFIG_MTK_TELNETD`；且上游 `mtd_layout.c` 硬编码 `"default"` 为无环境变量时的回退布局。
+- **修复**：以实际 `uboot-final.config` 核对真实符号（`CONFIG_ENV_MTD_DEV="Nvram"`、`# CONFIG_MTK_TELNETD is not set`），并通过 `Kconfig`/`mtd_layout.c` 补丁与 `CONFIG_MTK_DEFAULT_MTD_LAYOUT` 门禁锁定默认布局。
+
 ## 完整示例：TR3000 Lite 软件包变更
 
 用户要求：“给 TR3000 Lite 加 OpenClash，并顺手放进 common。”
@@ -228,6 +240,8 @@ common → distribution → device → local
 | 控制器报 stat/od not found | 对照 `tests/structure/lite-image-commands.txt`；补 `coreutils-stat` 或改用 busybox 工具 |
 | pending_wireless/pending_firewall_state 但 uci changes 为空 | 检查 `/tmp/.uci/<pkg>` 是否为 0 字节；用 `-s` 不用 `-e` |
 | root 密码 SSH 被拒 | 查 openssh `PermitRootLogin` 默认值与 sshd_config.d drop-in |
+| `python3-distutils` 无候选包（exit 100） | 检查工作流 `runs-on` 是否误用 `ubuntu-latest`，应固定 `ubuntu-22.04` |
+| `U-Boot config gate failed` | 下载诊断 artifact 的 `logs/config-verify.log` 与 `logs/uboot-final.config` 对照真实 Kconfig 符号（如 `CONFIG_ENV_MTD_DEV`） |
 
 ## 常见错误
 
@@ -244,3 +258,5 @@ common → distribution → device → local
 - 以开发机 PATH 为准假设 `stat`/`od` 等工具存在，不对照目标镜像命令清单。
 - 用 `[ -e /tmp/.uci/<pkg> ]` 判断待提交修改，把 commit 后留下的 0 字节 delta 当成冲突。
 - 排除 dropbear 换 openssh-server 后不配置 `PermitRootLogin`，也不检查 LuCI SSH 页面的 dropbear 依赖。
+- 在编译固件/U-Boot 的 GitHub Actions Job 中使用 `ubuntu-latest` 代替 `ubuntu-22.04`，导致 `python3-distutils` 缺包失败。
+- 未对照 `uboot-final.config` 核实真实 Kconfig 符号（如把 `CONFIG_ENV_MTD_DEV` 写成 `CONFIG_ENV_MTD_NAME`，或未给 `mtd_layout.c` 打默认布局补丁）。
