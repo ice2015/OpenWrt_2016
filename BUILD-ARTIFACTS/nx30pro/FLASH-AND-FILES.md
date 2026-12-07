@@ -44,7 +44,7 @@
 2. 提前做好整片闪存与 `Factory` 只读备份；若已部署 WAN MAC 保留方案，准备好 `/etc/nx30pro/wan-mac`。
 
 ### 阶段 1：部署 `SP1` 多布局 DHCP U-Boot
-1. 通过有线直连路由器 LAN 口，在已解锁的 OpenWrt/SSH 或现有 U-Boot 恢复界面按 `bl2` → `fip` 顺序刷入 `uboot/images/` 下的 BL2 与 FIP（写入前核对 `/proc/mtd` 与分区大小）。
+1. 通过有线直连路由器 LAN 口，在已解锁的 OpenWrt/SSH 或现有 U-Boot 恢复界面按 `bl2` → `fip` 顺序刷入 `uboot/images/` 下的 BL2 与 FIP（写入前核对 `/proc/mtd` 与分区大小，SSH 详细步骤见 [SSH-UBOOT-FLASH-GUIDE.md](SSH-UBOOT-FLASH-GUIDE.md)）。
 2. 断电后按住 **Reset** 键上电进入 U-Boot Web 恢复界面（DHCP 自动分配或静态 `192.168.1.2` 访问 `http://192.168.1.1`），确认界面显示 `immortalwrt-112m` 默认布局。
 
 ### 阶段 2：刷入 112M 候选固件
