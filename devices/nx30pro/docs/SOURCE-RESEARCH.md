@@ -57,6 +57,8 @@
 ## 本地验证状态
 
 - 既有 `bash scripts/validate.sh` 与新 feeds 读取测试通过。
-- 此前全量测试在 120 秒和 600 秒工具上限被中断；本次增大超时后完整运行 `python3 -m unittest discover -s tests -v`：801 项，OK（skipped=13），耗时 1055.823 秒。设备输入解析器及 V2 专项组合 46 项通过。全量通过不代表新固件已编译。
-- 新 24.10 profile 补丁、DTS 编译、两版 defconfig 与新固件编译均未执行。
+- 此前全量测试在 120 秒和 600 秒工具上限被中断；增大超时后曾完整通过 801 项。接入构建消费者后出现两项报告结构回归，定位并修正后，最新完整运行 `python3 -m unittest discover -s tests -v`：809 项，OK（skipped=13），耗时 1104.750 秒。全量通过不代表新固件已编译。
+- 已新增独立 `h3c_magic-nx30-pro-112m-nmbm` 候选补丁，离线测试在锁定官方源文件上执行 `git apply --check` 和实际应用，检查原 64M profile/DTS 不变、新 board-id/MAC 路径和 shell 语法；三个测试先红后绿。补丁位于 `patches/24.10/`，尚未切换当前设备接线。
+- 设备 feeds 覆盖现已接入通用构建计划和矩阵，真实本地 Git checkout 测试验证覆盖 SHA 被消费；现有设备未 opt-in 时输入和缓存键保持原行为，U-Boot 缓存键不变。
+- 当前环境没有 dtc 和 ShellCheck；DTS 编译、完整源码专项审计、两版 defconfig 与新固件编译均未执行，不能以 patch 应用成功代替这些验证。
 - 新 Full 要求：HomeProxy/sing-box、udp2raw，不加入 PassWall；默认 LAN 192.168.1.1/24，仍需最终产物审计。
