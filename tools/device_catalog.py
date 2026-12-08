@@ -445,6 +445,16 @@ def validate_catalog(
             errors.append(
                 f"device {device.id}: a device that is not ready needs a build.blocked_reason"
             )
+        firmware_lock = build.get("firmware_lock")
+        if firmware_lock is not None:
+            if not isinstance(firmware_lock, str) or not firmware_lock.strip():
+                errors.append(f"device {device.id}: build.firmware_lock must be a nonempty relative path")
+            else:
+                lock_path = (root / firmware_lock).resolve()
+                if Path(firmware_lock).is_absolute() or not lock_path.is_relative_to(root.resolve()):
+                    errors.append(f"device {device.id}: build.firmware_lock escapes the repository")
+                elif not lock_path.is_file():
+                    errors.append(f"device {device.id}: build.firmware_lock is missing: {firmware_lock}")
         script = _text(build.get("script"), root / device.path, "build.script")
         if script and not (root / script).exists():
             errors.append(f"device {device.id}: build.script is missing: {script}")

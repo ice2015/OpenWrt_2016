@@ -145,6 +145,7 @@ root = os.environ["FRAMEWORK_ROOT"]
 yamlmin = load("yamlmin", os.path.join(root, "tools", "yamlmin.py"))
 source_catalog = load("source_catalog", os.path.join(root, "tools", "source_catalog.py"))
 device_catalog = load("device_catalog", os.path.join(root, "tools", "device_catalog.py"))
+device_inputs = load("device_inputs", os.path.join(root, "common", "scripts", "device_inputs.py"))
 
 descriptor_path, source_id, variant_id, allow_planned = sys.argv[1:5]
 device = device_catalog.load_device(pathlib.Path(descriptor_path), pathlib.Path(root))
@@ -187,6 +188,12 @@ if errors:
 
 # The layer order of the merge: the selected package set, the common layers,
 # the distribution layers, the device layers and the variant layers.
+try:
+    inputs = device_inputs.resolve_inputs(pathlib.Path(root), device, source)
+except ValueError as error:
+    print(f"Error: {error}", file=sys.stderr)
+    raise SystemExit(3)
+
 index = json.loads(
     (pathlib.Path(root) / "manifests" / "sources.json").read_text(encoding="utf-8")
 )
@@ -219,7 +226,8 @@ plan = {
     "repository": source.repository,
     "revision": source.revision,
     "kernel": source.kernel,
-    "feeds": [feed.as_dict() for feed in source.feeds],
+    "feeds": inputs["feeds"],
+    "input_digest": inputs["input_digest"],
     "variant": variant.id,
     "package_set": variant.package_set,
     "target": device.target,

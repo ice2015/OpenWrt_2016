@@ -33,6 +33,7 @@ def load(name: str, path: Path):
 yamlmin = load("yamlmin", ROOT / "tools" / "yamlmin.py")
 source_catalog = load("source_catalog", ROOT / "tools" / "source_catalog.py")
 device_catalog = load("device_catalog", ROOT / "tools" / "device_catalog.py")
+device_inputs = load("device_inputs", ROOT / "common" / "scripts" / "device_inputs.py")
 
 
 TARGETS = ("firmware", "uboot", "firmware-and-uboot")
@@ -116,6 +117,15 @@ def build_matrix(args: argparse.Namespace) -> dict[str, Any]:
 
     include: list[dict[str, Any]] = []
     if args.target in ("firmware", "firmware-and-uboot"):
+        try:
+            inputs = device_inputs.resolve_inputs(root, device, source)
+        except ValueError as error:
+            print(f"Error: {error}", file=sys.stderr)
+            raise SystemExit(3)
+        # Preserve existing device keys until they explicitly opt in. Firmware
+        # feed changes must never affect the independent bootloader cache.
+        cache_revision = (inputs["input_digest"][:16]
+                          if device.build.get("firmware_lock") else source.revision[:12])
         include.append(
             {
                 "device": device.id,
@@ -129,7 +139,7 @@ def build_matrix(args: argparse.Namespace) -> dict[str, Any]:
                 "driver": device.build.get("driver", "generic"),
                 "status": device.status,
                 "candidate": device.status != "verified",
-                "cache_key": f"{device.id}-{source.id}-{variant.id}-{source.revision[:12]}",
+                "cache_key": f"{device.id}-{source.id}-{variant.id}-{cache_revision}",
                 "artifact": f"firmware-{device.id}-{source.id}-{variant.id}",
             }
         )
