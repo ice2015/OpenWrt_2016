@@ -1,5 +1,17 @@
 # NX30 Pro 112M 固件验证报告
 
+## 2026-12-08：官方 24.10 迁移调查（当前任务）
+
+下文原有章节属于旧 5.4 任务的历史报告，存在状态过期信息，不能视为本次 24.10 构建结果。
+
+- 已只读核查官方锁定源码、parkes-mimir 参考和两项 issue；见 `SOURCE-RESEARCH.md`。
+- 已从 run 46096386417 重新下载现有 BL2/FIP 并复算 SHA256，与历史记录一致；未重新编译或修改 U-Boot。见 `UBOOT-COMPATIBILITY.md`。
+- 新 feeds 独立锁定；设备输入解析器已通过先红后绿测试，但尚未接入当前构建入口，不把它描述为 feeds 已生效。
+- `bash scripts/validate.sh`：通过；`python3 -m unittest discover -s tests -v`：801 tests，OK（skipped=13），1055.823 秒。
+- 新 24.10 profile/DTS、Base/Full defconfig 和固件编译尚未执行；真机全部未验证。
+
+---
+
 本文件只记录**实际发生**的验证。计划中的步骤不写进结论，未运行的检查不写成通过，
 没有 run ID 与产物哈希的构建不写成一次成功的构建。
 
