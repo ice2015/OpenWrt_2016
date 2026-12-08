@@ -429,14 +429,14 @@ while IFS= read -r overlay; do
   cp -a "$PROJECT_ROOT/$overlay/." "$SOURCE_DIR/files/"
 done < <(printf '%s' "$PLAN" | "$PYTHON_BIN" -c '
 import json, sys
-print("\\n".join(json.load(sys.stdin)["overlay_layers"]))
+print("\n".join(json.load(sys.stdin)["overlay_layers"]))
 ')
 
 if ((PROBE == 1)); then
   mkdir -p "$ARTIFACT_DIR/probe"
   cp "$SOURCE_DIR/.config" "$ARTIFACT_DIR/probe/final.config"
   cp "$ARTIFACT_DIR/logs/build-plan.json" "$ARTIFACT_DIR/probe/source-inputs.json"
-  printf '{"status":"config-only-not-built","variant":"%s"}\\n' "$VARIANT" > "$ARTIFACT_DIR/probe/report.json"
+  printf '{"status":"config-only-not-built","variant":"%s"}\n' "$VARIANT" > "$ARTIFACT_DIR/probe/report.json"
   exit 0
 fi
 
