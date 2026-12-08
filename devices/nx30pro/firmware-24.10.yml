@@ -1,0 +1,72 @@
+# Explicit probe candidate, not the active device catalog entry.
+schema_version: 1
+id: nx30pro
+display_name: H3C Magic NX30 Pro 24.10 112M candidate
+soc: MT7981
+status: candidate
+target: mediatek
+subtarget: filogic
+profile: h3c_magic-nx30-pro-112m-nmbm
+source: immortalwrt-24.10
+layers:
+  config_layers: []
+  feed_layers: []
+  patch_layers:
+    - devices/nx30pro/patches/24.10
+  overlay_layers:
+    - devices/nx30pro/profiles/files
+variants:
+  - id: base
+    package_set: custom
+    status: candidate
+    layers:
+      config_layers:
+        - devices/nx30pro/profiles/base.config
+  - id: full
+    package_set: custom
+    status: candidate
+    layers:
+      config_layers:
+        - devices/nx30pro/profiles/base.config
+        - devices/nx30pro/profiles/full.config
+uboot:
+  mode: external
+  lock: devices/nx30pro/uboot/uboot-source-lock.json
+partition_contract:
+  address_space: nmbm-logical
+  unit: bytes
+  complete: true
+  partitions:
+    - label: BL2
+      offset: 0
+      size: 1048576
+    - label: u-boot-env
+      offset: 1048576
+      size: 524288
+    - label: Factory
+      offset: 1572864
+      size: 2097152
+    - label: FIP
+      offset: 3670016
+      size: 2097152
+    - label: ubi
+      offset: 5767168
+      size: 117440512
+image:
+  image_size_kib: 114688
+  roles:
+    - id: factory
+      suffix: factory.bin
+    - id: sysupgrade
+      suffix: sysupgrade.bin
+build:
+  driver: generic
+  ready: true
+  probe_only: true
+  firmware_lock: devices/nx30pro/firmware-24.10-lock.json
+  config_contract: devices/nx30pro/build/firmware_contract.py
+artifact_patterns:
+  - bin/targets/mediatek/filogic/*h3c_magic-nx30-pro-112m-nmbm-*
+docs:
+  - devices/nx30pro/docs/PACKAGES.md
+  - devices/nx30pro/docs/UBOOT-COMPATIBILITY.md

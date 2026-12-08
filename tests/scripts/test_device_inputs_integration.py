@@ -40,6 +40,19 @@ class DeviceInputConsumerTests(unittest.TestCase):
             '--device', 'nx30pro', '--source', 'immortalwrt-mt798x', '--variant', 'full',
             '--target', target], text=True, capture_output=True, env=self.env)
 
+    def test_candidate_descriptor_and_probe_plan_are_explicit(self):
+        original = self.root / 'devices/nx30pro/device.yml'
+        candidate = original.with_name('firmware-candidate.yml')
+        candidate.write_text(original.read_text())
+        result = subprocess.run(['bash', str(self.root / 'common/scripts/build-firmware.sh'),
+            '--device', 'nx30pro', '--descriptor', 'devices/nx30pro/firmware-candidate.yml',
+            '--source', 'immortalwrt-mt798x', '--variant', 'full', '--probe-defconfig', '--check-only'],
+            text=True, capture_output=True, env=self.env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        plan = json.loads(result.stdout)
+        self.assertTrue(plan['probe_defconfig'])
+        self.assertEqual(plan['feeds'][0]['revision'], 'c' * 40)
+
     def test_plan_consumes_override_without_mutating_source_catalog(self):
         result = self.run_plan()
         self.assertEqual(result.returncode, 0, result.stderr)

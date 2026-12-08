@@ -48,7 +48,7 @@ python3 devices/nx30pro/build/firmware_contract.py config \
 
 ## 服务与资源限制
 
-合同要求 HomeProxy、Tailscale、FRPC、DDNS、UPnP、TTYD、SQM、Watchcat 默认关闭；udp2raw 无预置实例、密钥或隧道。此阶段只有合同要求，尚未新增/激活首启服务 overlay，避免影响仍工作的旧 5.4 入口。服务默认值的实际镜像验证仍待实施。
+合同要求 HomeProxy、Tailscale、FRPC、DDNS、UPnP、TTYD、SQM、Watchcat 默认关闭；udp2raw 无预置实例、密钥或隧道。首启服务 overlay 已写入独立的 `profiles/files/`（尚未接入设备描述，不影响旧 5.4 的 files/）。它逐项调用对应 init 脚本 disable，仅缺失的 Full 专属服务允许跳过；已存在但不可执行或 disable 失败时返回失败，保留首次启动重试机会。重复执行安全，不改网络/DNS/防火墙/SSH 服务。离线 shell 测试已验证上述行为，服务默认值的实际镜像验证仍待实施。
 
 HomeProxy/SQM 与硬件卸载存在相互作用，启用时需按实际规则验证，不强制开启硬件卸载绕过代理或队列。256MB RAM 下不能由“安装成功”推断各服务并发负载可承受；须测量内存、OOM、吞吐和稳定性。
 

@@ -1,0 +1,6 @@
+#!/bin/sh
+# This overlay is activated only with the official 24.10 device profiles.
+# It never replaces network config or embeds credentials or tunnel instances.
+. /usr/libexec/nx30pro/defaults.sh || exit 1
+nx30pro_disable_optional_services /etc/init.d || exit 1
+exit 0

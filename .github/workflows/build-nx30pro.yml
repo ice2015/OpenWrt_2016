@@ -34,6 +34,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ !inputs.probe_defconfig }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
@@ -211,5 +212,44 @@ jobs:
         with:
           name: nx30pro-firmware-candidate-logs
           path: firmware-artifact/logs/
+          if-no-files-found: warn
+          retention-days: 30
+
+  official-config:
+    if: ${{ inputs.probe_defconfig }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [base, full]
+    steps:
+      - name: Check out this build project
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install configuration probe prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential bison flex gawk gettext git libncurses-dev libssl-dev python3 python3-distutils python3-setuptools rsync unzip zlib1g-dev file wget curl
+      - name: Run official 24.10 configuration probe
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -Eeuo pipefail
+          bash scripts/validate.sh
+          python3 -m unittest tests.structure.test_nx30pro_24_packages tests.structure.test_nx30pro_24_port tests.scripts.test_device_inputs tests.scripts.test_nx30pro_24_defaults -v
+          bash common/scripts/build-firmware.sh \
+            --device nx30pro \
+            --descriptor devices/nx30pro/firmware-24.10.yml \
+            --source immortalwrt-24.10 --variant "$VARIANT" \
+            --probe-defconfig \
+            --source-dir "$RUNNER_TEMP/nx30pro-24.10-$VARIANT/source" \
+            --feed-dir "$RUNNER_TEMP/nx30pro-24.10-$VARIANT/feeds" \
+            --artifact-dir "$GITHUB_WORKSPACE/official-probe-$VARIANT"
+      - name: Upload official configuration evidence and failure logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nx30pro-24.10-${{ matrix.variant }}-defconfig-probe
+          path: official-probe-${{ matrix.variant }}/
           if-no-files-found: warn
           retention-days: 30
