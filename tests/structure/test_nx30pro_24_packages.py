@@ -53,7 +53,8 @@ class Nx30pro24PackageTests(unittest.TestCase):
 
     def test_legacy_54_actual_final_config_cannot_satisfy_full_contract(self):
         lock = json.loads((ROOT / 'devices/nx30pro/profiles/package-contract.json').read_text())
-        old = (ROOT / 'BUILD-ARTIFACTS/nx30pro/firmware/final.config').read_text()
+        # Use committed authentic relevant lines, not an ignored local artifact.
+        old = (ROOT / 'tests/fixtures/nx30pro24-legacy54-final.config').read_text()
         errors = self.module.audit_config(old, lock, 'full')
         self.assertTrue(any('CONFIG_PACKAGE_kmod-wireguard must be built-in' in e for e in errors))
         self.assertTrue(any('CONFIG_PACKAGE_luci-app-passwall must be excluded' in e for e in errors))

@@ -13,7 +13,7 @@ class Nx30pro24FeedsTests(unittest.TestCase):
         lock = ROOT / "devices/nx30pro/feeds-24.10.lock"
         self.assertTrue(lock.is_file(), "Separate 24.10 feeds lock is missing")
         # Exercise the existing catalog consumer, not a second test-only parser.
-        with tempfile.TemporaryDirectory(dir=ROOT / ".superpowers") as directory:
+        with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "source.yml"
             path.write_text(
                 "id: nx30pro-feeds-probe\n"
