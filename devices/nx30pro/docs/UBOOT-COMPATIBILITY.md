@@ -1,6 +1,8 @@
 # NX30 Pro 现有 U-Boot 与官方 24.10 兼容性
 
-调查日期：2026-12-08。结论：**已有构建产物重新取得并校验通过；布局合同有证据；官方 24.10 配对启动仍未验证。** 不修改或重新编译启动链。
+调查日期：2026-12-08。结论：**已有启动链产物重新校验通过；用户确认参考 run 44666018945 的官方 24.10/112M 固件在本项目 U-Boot 下正常运行。本任务新 Base/Full 尚未真机验证。** 不修改或重新编译启动链。
+
+新增正向证据见 [REFERENCE-RUN-44666018945.md](REFERENCE-RUN-44666018945.md)：已独立核查 run 成功、下载产物并复算三个镜像哈希；参考为 Linux 6.6.159 / 24.10-SNAPSHOT。运行正常来自用户反馈，不冒充 Agent 亲测。以下镜像矩阵的“未验证”指本任务新镜像各角色的独立验证，不否认参考固件已经有用户真机成功案例。
 
 ## 1. 现有启动链身份
 
@@ -38,7 +40,7 @@
 | 类型 | 静态证据 | 当前可作结论 | 真机 |
 |---|---|---|---|
 | Factory UBI | 官方 NMBM profile append-ubi；U-Boot 有 firmware 上传字段及 UBI 支持 | 候选格式方向一致；需继续追踪底层 validate/write 及实际 kernel 卷格式 | 未验证 |
-| Sysupgrade tar | 官方 profile sysupgrade-tar/metadata | 给运行中的 Linux sysupgrade 使用；不能因后缀 .bin 就等同网页 factory | 未验证 |
+| Sysupgrade tar | 官方 profile sysupgrade-tar/metadata；用户确认参考 run 44666018945 实际刷入此类型并正常运行 | 参考 sysupgrade 镜像已有用户真机成功案例；具体刷入入口未确认，不能由此推断 U-Boot 网页可接受该 tar | 参考用户报告通过；新 Base/Full 未验证 |
 | FIT 内核 | 官方 NMBM LZMA FIT；现有 U-Boot defconfig CONFIG_FIT=y | 有 FIT 格式能力，不等于已证明 6.6/ATF/内存布局匹配 | 未验证 |
 | Initramfs | failsafe/modules/upgrade.c 的 initramfs 字段进入 FW_TYPE_INITRD；注释说明后续 boot_image_from_mem 区分 FIT/legacy/raw | 有内存启动入口；不是可写入 UBI 的 factory，不是完整恢复能力证明 | 未验证 |
 | Recovery | 现有 WEB_FAILSAFE、DHCP/DNS 门禁与历史最终配置 | 恢复网络和上传入口存在；应按具体文件角色验证，不额外伪造 recovery 镜像 | 未验证 |
@@ -57,7 +59,7 @@ issue #112 的作者警告：原厂 YAFFS 区域可能使大分区方案错误�
 
 ## 6. ATF 与停止条件
 
-SP1 原选择说明针对 Linux 5.4/hwrng，不是与 6.6 不兼容的证明，也不是兼容的证明。issue #1735 报告另一 hanwckf 启动链下 24.10 NMBM 启动失败，当前没有证明此候选已解决。
+SP1 原选择说明针对 Linux 5.4/hwrng，本身不能证明 6.6 兼容性。现已补充用户在本项目 U-Boot 下运行参考 6.6.159 固件正常的正向案例；该报告支持继续优先适配现有启动链，不应把 issue #1735 的其他启动链故障泛化为当前启动链必然不兼容。新 Base/Full 与参考源码/包集不同，仍须独立验证。
 
 若后续底层源码/产物分析确认无法兼容新 FIT/UBI 或 NAND 映射，停止相关构建/发布路径，输出建议，不修改启动链。仅缺少真机证据时可继续源码和候选静态/编译工作，但不得放行刷写或称为可安全发布。
 
@@ -68,4 +70,4 @@ SP1 原选择说明针对 Linux 5.4/hwrng，不是与 6.6 不兼容的证明，�
 - 网页写入的具体底层校验/卷写入路径与实际新镜像配对。
 - MAC/校准数据、网口/双频 Wi-Fi、升级/恢复和稳定性真机结果。
 
-全部标记未验证；无刷写、擦除或其他设备操作授权由本文件产生。
+上述细项尚未获得逐项证据；参考固件整体正常运行另有用户报告，见前述记录。无刷写、擦除或其他设备操作授权由本文件产生。

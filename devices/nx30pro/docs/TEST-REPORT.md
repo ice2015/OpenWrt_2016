@@ -8,7 +8,8 @@
 - 已从 run 46096386417 重新下载现有 BL2/FIP 并复算 SHA256，与历史记录一致；未重新编译或修改 U-Boot。见 `UBOOT-COMPATIBILITY.md`。
 - 新 feeds 独立锁定；设备输入解析器已通过先红后绿测试，但尚未接入当前构建入口，不把它描述为 feeds 已生效。
 - `bash scripts/validate.sh`：通过；`python3 -m unittest discover -s tests -v`：801 tests，OK（skipped=13），1055.823 秒。
-- 新 24.10 profile/DTS、Base/Full defconfig 和固件编译尚未执行；真机全部未验证。
+- 新 24.10 profile/DTS、Base/Full defconfig 和固件编译尚未执行；本任务新固件真机未验证。
+- 用户随后明确反馈：参考 run [44666018945](https://github.com/parkes-mimir/nx30pro-112m-build/actions/runs/44666018945) 的固件已在本项目 U-Boot 下刷入并正常运行。已独立下载参考产物并复算哈希；这是已有参考配对的用户真机证据，不是本任务 Base/Full 的测试结果。详见 `REFERENCE-RUN-44666018945.md`。
 
 ---
 
