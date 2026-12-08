@@ -34,6 +34,17 @@ bash common/scripts/build-firmware.sh \
 - 独立 cpp/dtc 编译和反编译分区核对通过，详见 `DTB-VALIDATION.json`；四个警告的类别/数量与官方原 64M DTS 相同。这不是完整内核或固件编译。
 - 首启服务默认脚本已通过离线重入/失败重试测试，实际镜像行为尚待验证。
 
+## 已执行的 Actions 探针
+
+- 独立分支：`probe/nx30pro-24.10-base-full-d22a360`，未覆盖原远程分支。
+- 最新成功 run：[48025106061](https://github.com/ice2015/OpenWrt_2016/actions/runs/48025106061)，构建工程 commit `aa17f45940bef05738ae661fa34c24a16193f95f`。
+- Base/Full 均成功，旧 build job 被跳过，没有下载编译阶段、固件镜像或 U-Boot 构建。
+- 已下载两份 artifact，重新解析有效的 probe/report.json，审计最终 .config：两版 WireGuard 三项为 =y，Full HomeProxy/sing-box/udp2raw 为 =y，PassWall 未启用，必需/排除项审计错误数均为 0，源码和 feeds 输入相同。
+- 配置哈希和来源证据保存于 `CONFIG-PROBE-EVIDENCE.json`，不把配置通过当成包编译或真机通过。
+- 首次 run `48017925037` 因测试依赖本地忽略的旧配置文件而在预检失败；已用入库的真实配置摘录修复，并修复 clean checkout 缺少 .superpowers 目录的测试依赖。
+- 第二次 run `48021334331` 配置检查通过，但下载后发现摘要 JSON 转义有误。已增加实际 shell 产物回归测试并修复、多 overlay 分隔同时修复，最新 run 的 JSON 已重新解析验证。
+- 最新全量本地测试 823 项，OK（skipped=13），1110.692 秒；仓库校验和 ShellCheck 通过。
+
 ## 探针通过后仍需完成
 
 合并实际配置证据、补全源码与 NMBM 一致性和镜像结构门禁、正式切换设备入口、支持 Base/Full 编译及两版同源比对，再运行完整候选固件构建。新 Base/Full 的真机验证仍需单独记录；不改现有 U-Boot。
