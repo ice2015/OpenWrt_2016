@@ -8,7 +8,8 @@
 - 已从 run 46096386417 重新下载现有 BL2/FIP 并复算 SHA256，与历史记录一致；未重新编译或修改 U-Boot。见 `UBOOT-COMPATIBILITY.md`。
 - 新 feeds 独立锁定；设备输入解析器已接入通用构建计划和矩阵，真实本地 Git checkout 测试验证覆盖 SHA 被消费。当前 NX30 Pro 描述尚未切换官方 24.10，不把接线能力完成描述为新 feeds 已在当前设备构建生效。
 - 独立 112M profile/DTS/MAC 候选补丁在实际锁定官方源文件 fixture 上完成 git apply --check 和应用测试；未改动原 64M profile/DTS，尚无 DTS 编译结果。
-- 最新 `bash scripts/validate.sh`：通过；`python3 -m unittest discover -s tests -v`：809 tests，OK（skipped=13），1104.750 秒。前一轮的两项报告结构回归已修正，并分别复现/验证。
+- 最新 `bash scripts/validate.sh`：通过；`python3 -m unittest discover -s tests -v`：815 tests，OK（skipped=13），1082.337 秒。此前两项报告结构回归已修正。
+- Base/Full 候选包配置和最终 .config 审计器已落盘，WireGuard 三项在两版均为必需，Full 包括 HomeProxy/sing-box/udp2raw 并排除 PassWall；尚未运行官方 make defconfig，不把 seed 或单元测试当作包可构建证明。详见 `PACKAGES.md`。
 - 新 profile 补丁已编写并完成上述离线验证；完整源码审计、DTS 编译、Base/Full defconfig 和固件编译尚未执行；本任务新固件真机未验证。
 - 用户随后明确反馈：参考项目的 sysupgrade 固件已在本项目 U-Boot 下刷入并正常运行。已独立下载参考产物并复算哈希；这是已有参考配对的用户真机证据，不是本任务 Base/Full 的测试结果。外部构建的编号、URL 与哈希单独归档于 [参考构建验证记录](REFERENCE-RUN-44666018945.md)，不与下文旧任务的配置探针混记。
 
