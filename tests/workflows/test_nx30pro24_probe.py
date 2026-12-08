@@ -11,6 +11,19 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class Nx30pro24ProbeWorkflowTests(unittest.TestCase):
     @unittest.skipIf(yaml is None, 'PyYAML unavailable; Actionlint still required')
+    def test_official_full_build_uses_guarded_descriptor_and_not_bootloader(self):
+        doc = yaml.safe_load((ROOT / '.github/workflows/build-nx30pro.yml').read_text())
+        self.assertIn('official-build', doc['jobs'])
+        job = doc['jobs']['official-build']
+        self.assertEqual(job['strategy']['matrix']['variant'], ['base', 'full'])
+        self.assertIn('inputs.official_24_10', job['if'])
+        self.assertIn('!inputs.official_24_10', doc['jobs']['build']['if'])
+        run = '\n'.join(str(s.get('run', '')) for s in job['steps'])
+        self.assertIn('--descriptor devices/nx30pro/firmware-24.10.yml', run)
+        self.assertNotIn('--probe-defconfig', run)
+        self.assertNotIn('build-uboot.sh', run)
+
+    @unittest.skipIf(yaml is None, 'PyYAML unavailable; Actionlint still required')
     def test_official_probe_is_both_variants_and_cannot_run_legacy_build(self):
         doc = yaml.safe_load((ROOT / '.github/workflows/build-nx30pro.yml').read_text())
         jobs = doc['jobs']

@@ -1,12 +1,12 @@
 # NX30 Pro 官方 24.10 配置探针
 
-当前阶段只允许配置探针，不编译固件、不重新编译 U-Boot、不刷机。
+配置探针已通过，现已接通带镜像结构门禁的完整候选构建；不重新编译 U-Boot、不刷机。
 
 ## 当前入口与安全边界
 
-复用已登记的 `.github/workflows/build-nx30pro.yml`：手动输入 `probe_defconfig=true`，会运行官方 24.10 的 Base/Full 两个独立配置探针，旧固件 build job 被条件跳过。工作流默认 false 仍属于旧固件构建入口，本次不要以默认值触发。
+复用已登记的 `.github/workflows/build-nx30pro.yml`：`probe_defconfig=true` 运行官方 Base/Full 配置探针；`official_24_10=true` 且 `probe_defconfig=false` 运行官方 Base/Full 完整候选编译。两种官方模式均跳过旧固件 build job，不调用启动链工作流。两个参数都为 false 仍属于旧入口，不要以默认值触发本次官方构建。
 
-新候选显式使用 `devices/nx30pro/firmware-24.10.yml` 和 `firmware-24.10-lock.json`；原 device.yml 和旧锁暂不切换，保留历史来源。候选设置 `probe_only: true`，未传 `--probe-defconfig` 时通用构建器在下载前拒绝运行，不可用它绕过新固件尚缺的镜像验证阶段。
+新候选显式使用 `devices/nx30pro/firmware-24.10.yml` 和 `firmware-24.10-lock.json`；原 device.yml 和旧锁暂不切换，保留历史来源。候选现已解除 probe-only 限制；最终配置审计仍必须通过，完整构建还必须通过专属镜像门禁才生成成功候选报告。
 
 ## 探针过程
 
@@ -45,6 +45,10 @@ bash common/scripts/build-firmware.sh \
 - 第二次 run `48021334331` 配置检查通过，但下载后发现摘要 JSON 转义有误。已增加实际 shell 产物回归测试并修复、多 overlay 分隔同时修复，最新 run 的 JSON 已重新解析验证。
 - 最新全量本地测试 823 项，OK（skipped=13），1110.692 秒；仓库校验和 ShellCheck 通过。
 
-## 探针通过后仍需完成
+## 完整候选构建与镜像门禁
 
-合并实际配置证据、补全源码与 NMBM 一致性和镜像结构门禁、正式切换设备入口、支持 Base/Full 编译及两版同源比对，再运行完整候选固件构建。新 Base/Full 的真机验证仍需单独记录；不改现有 U-Boot。
+已新增官方 Base/Full 独立编译任务、隔离构建目录及共享下载缓存，不发布 Release。失败时也上传完整日志。镜像检查包含：UBI 尺寸/128KiB 擦除块/2KiB 页/EC 与 VID CRC、kernel/rootfs 卷连续性、与 sysupgrade tar 载荷一致性、FIT 选中内核及 DTB 的哈希、编译后 DTB 的五分区及只读标记/NMBM 属性、fwtool 元数据仅允许新独立 board-id，initramfs FIT 单独验证，并拒绝混入 bootloader。保存最终配置、buildinfo、manifest、source.lock、镜像校验和及审计报告。
+
+新的完整入口本地已通过 828 项测试（skipped=13）、仓库校验、Actionlint 和 ShellCheck。UBI 解析与 kernel 卷提取另用用户已验证参考的实际产物做了只读检查。尚不能把这些结果当作新镜像编译成功。
+
+后续需根据实际编译日志修复、下载核对 Base/Full 产物并进行同源比对；再正式提升设备目录当前入口。新 Base/Full 的真机验证仍需单独记录；不改现有 U-Boot。

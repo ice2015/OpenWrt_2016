@@ -9,7 +9,8 @@ subtarget: filogic
 profile: h3c_magic-nx30-pro-112m-nmbm
 source: immortalwrt-24.10
 layers:
-  config_layers: []
+  config_layers:
+    - devices/nx30pro/profiles/device.config
   feed_layers: []
   patch_layers:
     - devices/nx30pro/patches/24.10
@@ -62,9 +63,10 @@ image:
 build:
   driver: generic
   ready: true
-  probe_only: true
+  probe_only: false
   firmware_lock: devices/nx30pro/firmware-24.10-lock.json
   config_contract: devices/nx30pro/build/firmware_contract.py
+  image_contract: devices/nx30pro/build/image_contract.py
 artifact_patterns:
   - bin/targets/mediatek/filogic/*h3c_magic-nx30-pro-112m-nmbm-*
 docs:

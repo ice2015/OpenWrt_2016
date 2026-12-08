@@ -14,6 +14,10 @@ name: NX30 Pro 112M firmware candidate
 on:
   workflow_dispatch:
     inputs:
+      official_24_10:
+        description: Build official 24.10 Base and Full candidates without rebuilding U-Boot
+        type: boolean
+        default: false
       probe_defconfig:
         description: >-
           Run the authorized configuration probe only: stages 1-4 of
@@ -34,7 +38,7 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ !inputs.probe_defconfig }}
+    if: ${{ !inputs.probe_defconfig && !inputs.official_24_10 }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
@@ -251,5 +255,54 @@ jobs:
         with:
           name: nx30pro-24.10-${{ matrix.variant }}-defconfig-probe
           path: official-probe-${{ matrix.variant }}/
+          if-no-files-found: warn
+          retention-days: 30
+
+  official-build:
+    if: ${{ inputs.official_24_10 && !inputs.probe_defconfig }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [base, full]
+    steps:
+      - name: Check out this build project
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Prepare runner and build tools
+        run: |
+          set -Eeuo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache
+          sudo docker image prune --all --force || true
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bc build-essential bison flex gawk gettext git libelf-dev libncurses-dev libssl-dev python3 python3-distutils python3-setuptools rsync swig unzip zlib1g-dev file wget curl patch time device-tree-compiler u-boot-tools
+          df -h
+          available_kb=$(df --output=avail -k "$RUNNER_TEMP" | tail -1)
+          test "$available_kb" -ge 41943040
+      - name: Restore shared source downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ github.workspace }}/.nx30pro-24.10-${{ matrix.variant }}/source/dl
+          key: nx30pro-24.10-downloads-${{ hashFiles('devices/nx30pro/firmware-24.10-lock.json') }}
+      - name: Compile and validate official firmware candidate
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -Eeuo pipefail
+          bash scripts/validate.sh
+          python3 -m unittest tests.structure.test_nx30pro_24_images tests.structure.test_nx30pro_24_packages tests.structure.test_nx30pro_24_port tests.scripts.test_v2_probe_evidence -v
+          bash common/scripts/build-firmware.sh \
+            --device nx30pro \
+            --descriptor devices/nx30pro/firmware-24.10.yml \
+            --source immortalwrt-24.10 --variant "$VARIANT" \
+            --source-dir "$GITHUB_WORKSPACE/.nx30pro-24.10-$VARIANT/source" \
+            --feed-dir "$RUNNER_TEMP/nx30pro-24.10-$VARIANT/feeds" \
+            --artifact-dir "$GITHUB_WORKSPACE/official-build-$VARIANT"
+      - name: Upload firmware candidates and complete diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nx30pro-24.10-${{ matrix.variant }}-candidate-and-logs
+          path: official-build-${{ matrix.variant }}/
           if-no-files-found: warn
           retention-days: 30

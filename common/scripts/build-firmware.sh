@@ -245,6 +245,7 @@ plan = {
     "device": device.id,
     "probe_defconfig": os.environ.get("BUILD_PROBE") == "1",
     "config_contract": device.build.get("config_contract", ""),
+    "image_contract": device.build.get("image_contract", ""),
     "firmware_lock": device.build.get("firmware_lock", ""),
     "device_status": device.status,
     "display_name": device.display_name,
@@ -454,9 +455,28 @@ TARGET_DIR="$SOURCE_DIR/bin/targets/$TARGET/$SUBTARGET"
 find "$TARGET_DIR" -maxdepth 1 -type f \( -name '*.bin' -o -name '*.itb' -o -name '*.ubi' \) \
   -exec cp {} "$ARTIFACT_DIR/images/" \;
 framework_write_checksums "$ARTIFACT_DIR/images" "$ARTIFACT_DIR/images/SHA256SUMS"
-bash "$SCRIPT_DIR/verify-images.sh" --device "$DEVICE" --image-dir "$ARTIFACT_DIR/images" \
-  --report "$ARTIFACT_DIR/logs/image-audit.json" ||
-  framework_die "the images do not match the image contract"
+IMAGE_CONTRACT="$(plan_value image_contract)"
+if [[ -n "$IMAGE_CONTRACT" ]]; then
+  "$PYTHON_BIN" "$PROJECT_ROOT/$IMAGE_CONTRACT" --image-dir "$ARTIFACT_DIR/images" \
+    --fwtool "$SOURCE_DIR/staging_dir/host/bin/fwtool" \
+    > "$ARTIFACT_DIR/logs/image-audit.json" ||
+    framework_die "the device image structure gate failed"
+  (cd "$ARTIFACT_DIR/images" && sha256sum -c SHA256SUMS) ||
+    framework_die "image checksum verification failed"
+else
+  bash "$SCRIPT_DIR/verify-images.sh" --device "$DEVICE" --image-dir "$ARTIFACT_DIR/images" \
+    --report "$ARTIFACT_DIR/logs/image-audit.json" ||
+    framework_die "the images do not match the image contract"
+fi
+
+cp "$SOURCE_DIR/.config" "$ARTIFACT_DIR/final.config"
+for info in config.buildinfo feeds.buildinfo version.buildinfo; do
+  [[ ! -f "$TARGET_DIR/$info" ]] || cp "$TARGET_DIR/$info" "$ARTIFACT_DIR/$info"
+done
+find "$TARGET_DIR" -maxdepth 1 -name '*.manifest' -exec cp {} "$ARTIFACT_DIR/" \;
+if [[ -n "$CONTRACT" ]]; then
+  cp "$PROJECT_ROOT/$(plan_value firmware_lock)" "$ARTIFACT_DIR/source.lock"
+fi
 
 # Stage 8: the report.
 "$PYTHON_BIN" - "$PLAN" "$ARTIFACT_DIR" <<'PYTHON'
