@@ -452,10 +452,19 @@ make -j "$JOBS" > "$ARTIFACT_DIR/logs/build.log" 2>&1 ||
 # Stage 7: the images.
 TARGET_DIR="$SOURCE_DIR/bin/targets/$TARGET/$SUBTARGET"
 [[ -d "$TARGET_DIR" ]] || framework_die "the target directory does not exist: $TARGET_DIR"
-find "$TARGET_DIR" -maxdepth 1 -type f \( -name '*.bin' -o -name '*.itb' -o -name '*.ubi' \) \
-  -exec cp {} "$ARTIFACT_DIR/images/" \;
-framework_write_checksums "$ARTIFACT_DIR/images" "$ARTIFACT_DIR/images/SHA256SUMS"
 IMAGE_CONTRACT="$(plan_value image_contract)"
+if [[ -n "$IMAGE_CONTRACT" ]]; then
+  # Target/install also emits RAM BL2 helpers for other boards. They are not
+  # this device's firmware and must never enter a candidate download bundle.
+  for suffix in squashfs-factory.bin squashfs-sysupgrade.bin initramfs-kernel.bin; do
+    find "$TARGET_DIR" -maxdepth 1 -type f -name "*$PROFILE-$suffix" \
+      -exec cp {} "$ARTIFACT_DIR/images/" \;
+  done
+else
+  find "$TARGET_DIR" -maxdepth 1 -type f \( -name '*.bin' -o -name '*.itb' -o -name '*.ubi' \) \
+    -exec cp {} "$ARTIFACT_DIR/images/" \;
+fi
+framework_write_checksums "$ARTIFACT_DIR/images" "$ARTIFACT_DIR/images/SHA256SUMS"
 if [[ -n "$IMAGE_CONTRACT" ]]; then
   "$PYTHON_BIN" "$PROJECT_ROOT/$IMAGE_CONTRACT" --image-dir "$ARTIFACT_DIR/images" \
     --fwtool "$SOURCE_DIR/staging_dir/host/bin/fwtool" \

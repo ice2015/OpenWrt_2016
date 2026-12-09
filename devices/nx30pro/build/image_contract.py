@@ -152,6 +152,24 @@ def ubi_volume(blob: bytes, name: str) -> bytes:
     return b''.join(d for _, d in blocks)
 
 
+def audit_rootfs_pair(factory: bytes, upgrade: bytes) -> None:
+    """Compare SquashFS bytes_used, not different UBI/tar alignment padding."""
+    for blob in (factory, upgrade):
+        if len(blob) < 96 or blob[:4] != b'hsqs' or struct.unpack_from('<HH', blob, 28) != (4, 0):
+            raise ValueError('invalid SquashFS v4 superblock')
+    used = struct.unpack_from('<Q', upgrade, 40)[0]
+    if used < 96 or used > len(upgrade) or used > len(factory) or struct.unpack_from('<Q', factory, 40)[0] != used:
+        raise ValueError('SquashFS bytes_used outside payload bounds')
+    if factory[:used] != upgrade[:used]:
+        raise ValueError('factory and sysupgrade SquashFS content differs')
+    # ubinize uses erase padding, while the tar carries mksquashfs alignment.
+    # Bound both tails and reject non-padding bytes; never strip arbitrary data.
+    if len(upgrade) - used >= 4096 or len(factory) - used >= 126976:
+        raise ValueError('unexpected SquashFS alignment length')
+    if set(upgrade[used:]) - {0, 255} or set(factory[used:]) - {0, 255}:
+        raise ValueError('non-padding data after SquashFS bytes_used')
+
+
 def audit_metadata(metadata: dict, board: str) -> list[str]:
     return [] if metadata.get('supported_devices') == [board] else ['metadata permits a foreign/stock board or omits the 112M board']
 
@@ -178,8 +196,9 @@ def audit_images(directory: Path, fwtool: Path) -> dict:
     audit_fit(kernel)
     initramfs = one('initramfs-kernel.bin')
     audit_fit(initramfs.read_bytes())
-    if ubi_volume(ubi, 'kernel')[:len(kernel)] != kernel or ubi_volume(ubi, 'rootfs')[:len(rootfs)] != rootfs:
-        raise ValueError('factory and sysupgrade kernel/rootfs do not match')
+    if ubi_volume(ubi, 'kernel')[:len(kernel)] != kernel:
+        raise ValueError('factory and sysupgrade kernel do not match')
+    audit_rootfs_pair(ubi_volume(ubi, 'rootfs'), rootfs)
     with tempfile.TemporaryDirectory() as temp:
         metadata = Path(temp) / 'metadata.json'
         subprocess.run([str(fwtool), '-i', str(metadata), str(upgrade)], check=True, capture_output=True)

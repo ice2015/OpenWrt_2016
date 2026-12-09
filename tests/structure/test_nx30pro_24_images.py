@@ -70,6 +70,21 @@ class ImageContractTests(unittest.TestCase):
         bad = bytearray(block); bad[8] ^= 1
         self.assertTrue(self.m.audit_ubi(bytes(bad), 131072, 2048, 117440512))
 
+    def test_squashfs_payload_matches_despite_container_padding(self):
+        header = bytearray(96)
+        header[:4] = b'hsqs'
+        struct.pack_into('<HH', header, 28, 4, 0)
+        struct.pack_into('<Q', header, 40, 120)
+        content = bytes(header) + b'actual-filesystem-bytes!'
+        self.assertEqual(len(content), 120)
+        factory = content + b'\xff' * (126976 - len(content))
+        upgrade = content + b'\0' * (1024 - len(content))
+        self.m.audit_rootfs_pair(factory, upgrade)
+        broken = bytearray(upgrade); broken[100] ^= 1
+        with self.assertRaises(ValueError): self.m.audit_rootfs_pair(factory, bytes(broken))
+        with self.assertRaises(ValueError): self.m.audit_rootfs_pair(factory, upgrade[:-1] + b'x')
+        with self.assertRaises(ValueError): self.m.audit_rootfs_pair(factory, upgrade[:100])
+
     def test_metadata_never_accepts_stock_board_alias(self):
         board = 'h3c,magic-nx30-pro-112m-nmbm'
         self.assertEqual(self.m.audit_metadata({'supported_devices': [board]}, board), [])
