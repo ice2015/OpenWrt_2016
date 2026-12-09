@@ -204,6 +204,23 @@ common → distribution → device → local
 - **已确认根因**：`uboot-mtk-20250711` 实际环境分区符号为 `CONFIG_ENV_MTD_DEV`（非 `CONFIG_ENV_MTD_NAME`），telnet 符号为 `CONFIG_MTK_TELNETD`；且上游 `mtd_layout.c` 硬编码 `"default"` 为无环境变量时的回退布局。
 - **修复**：以实际 `uboot-final.config` 核对真实符号（`CONFIG_ENV_MTD_DEV="Nvram"`、`# CONFIG_MTK_TELNETD is not set`），并通过 `Kconfig`/`mtd_layout.c` 补丁与 `CONFIG_MTK_DEFAULT_MTD_LAYOUT` 门禁锁定默认布局。
 
+### NX30 Pro 24.10 迁移中的已确认问题
+
+详细记录见 `docs/nx30pro-24-migration-lessons.md`（含症状、根因、修复与验证），此处只列索引：
+
+| 症状 | 根因与处理 |
+|---|---|
+| 镜像校验报 factory/sysupgrade 内容不一致 | SquashFS 容器填充不同（UBI `0xFF`、tar `0x00`）；按 v4 `bytes_used` 比较有效内容，不忽略尾部 |
+| 固件目录出现其他 SoC 的 bl2 文件 | `target/install` 会输出多 SoC 辅助文件；只按 profile 名收集镜像并拒绝 BL2/FIP 混入 |
+| 单设备要升级 feeds | 用设备级覆盖解析，共享 `sources/*.yml` 不动；解析失败先于下载返回状态码 3 |
+| 新增构建模式后旧 job 也被触发 | 每个模式写互斥 `if:`；候选入口与旧入口、probe 与正式编译必须分开 |
+| dispatch 返回 422 | 工作流中不得出现 `${{ runner.` 上下文 |
+| 本地测试全绿但 Actions 预检失败 | 测试读取了被忽略的本地产物；改用入库摘录 fixture |
+| 管理界面没有 HTTPS | `luci-ssl-openssl` 只是能力；须配置 `uhttpd.main.listen_https` 并实际监听 443 |
+| 启动有 UBI 坏块预留告警 | 读 `bad_peb_count`/`reserved_for_bad`；不自动擦除、重建映射或缩放卷 |
+| push 被拒 non-fast-forward | 改推独立分支并从该分支触发，不强推、不改写他人提交 |
+| 本机缺 dtc/shellcheck/actionlint | 在被忽略的工作空间内下载校验过的发行版二进制使用，不改系统环境 |
+
 ## 完整示例：TR3000 Lite 软件包变更
 
 用户要求：“给 TR3000 Lite 加 OpenClash，并顺手放进 common。”
@@ -242,6 +259,14 @@ common → distribution → device → local
 | root 密码 SSH 被拒 | 查 openssh `PermitRootLogin` 默认值与 sshd_config.d drop-in |
 | `python3-distutils` 无候选包（exit 100） | 检查工作流 `runs-on` 是否误用 `ubuntu-latest`，应固定 `ubuntu-22.04` |
 | `U-Boot config gate failed` | 下载诊断 artifact 的 `logs/config-verify.log` 与 `logs/uboot-final.config` 对照真实 Kconfig 符号（如 `CONFIG_ENV_MTD_DEV`） |
+| 镜像校验报 factory/sysupgrade 内容不一致 | 先比对 SquashFS `bytes_used` 内的有效内容，不要整段比较；容器填充本就不同 |
+| 固件下载目录出现其他 SoC 的 bl2 文件 | 按 profile 名收集镜像，并拒绝 BL2/FIP 混入固件产物 |
+| 单设备要升级 feeds | 用设备级覆盖解析，共享 `sources/*.yml` 不动；解析失败先于下载返回状态码 3 |
+| 本地测试全绿但 Actions 预检失败 | 检查测试是否读取被忽略的本地产物；改用入库摘录 fixture |
+| 提交后 dispatch 返回 422 | 工作流中不应出现 `${{ runner.` 上下文 |
+| 管理界面没有 HTTPS | `luci-ssl-openssl` 只是能力；检查 `uhttpd.main.listen_https` 与 443 监听 |
+| 启动有 UBI 坏块预留告警 | 读 `bad_peb_count`/`reserved_for_bad`；不自动擦除或重建映射 |
+| push 被拒 non-fast-forward | 改推独立分支并从该分支触发，不强推、不覆盖他人提交 |
 
 ## 常见错误
 
@@ -260,3 +285,8 @@ common → distribution → device → local
 - 排除 dropbear 换 openssh-server 后不配置 `PermitRootLogin`，也不检查 LuCI SSH 页面的 dropbear 依赖。
 - 在编译固件/U-Boot 的 GitHub Actions Job 中使用 `ubuntu-latest` 代替 `ubuntu-22.04`，导致 `python3-distutils` 缺包失败。
 - 未对照 `uboot-final.config` 核实真实 Kconfig 符号（如把 `CONFIG_ENV_MTD_DEV` 写成 `CONFIG_ENV_MTD_NAME`，或未给 `mtd_layout.c` 打默认布局补丁）。
+- 直接比较 Factory 与 Sysupgrade 的整段载荷，把容器对齐填充当成内容差异；或用 `find -name '*.bin'` 把其他 SoC 的 RAM BL2 一起发布。
+- 为单个设备升级 feeds 而直接修改共享 `sources/*.yml`；或让测试依赖被 Git 忽略的本地产物。
+- 新增 Actions 构建模式时忘记写互斥 `if:`，或在工作流里使用 `${{ runner.` 上下文。
+- 以“已安装 `luci-ssl-openssl`”当作 LuCI HTTPS 已启用；或为消除 UBI 告警自动擦除 NAND、重建映射。
+- 远程分支被他人推进时强推或改写他人提交。
