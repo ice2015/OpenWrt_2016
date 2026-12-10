@@ -2,12 +2,16 @@
 import json
 from pathlib import Path
 import unittest
-import yaml
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class Wr30u24DescriptorTests(unittest.TestCase):
+    @unittest.skipIf(yaml is None, 'PyYAML unavailable')
     def test_descriptor_matches_uboot_112m_nmbm_and_full_only(self):
         desc = yaml.safe_load((ROOT / 'devices/wr30u/firmware-24.10.yml').read_text())
         uboot = json.loads((ROOT / 'devices/wr30u/uboot/uboot-source-lock.json').read_text())
