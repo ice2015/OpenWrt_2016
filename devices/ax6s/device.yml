@@ -80,6 +80,10 @@ image:
       suffix: "ubi-loader.itb"
       limit_kib: 512
       purpose: The in-tree U-Boot FIT loader (uboot-mediatek) for the 512 KiB ubi-loader partition.
+    - id: initramfs-recovery
+      suffix: "initramfs-recovery.itb"
+      limit_kib: 117248
+      purpose: The initramfs recovery FIT image for TFTP boot and layout migration.
 build:
   driver: generic
   ready: true
@@ -87,8 +91,10 @@ artifact_patterns:
   - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*factory.bin
   - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*sysupgrade.itb
   - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*ubi-loader.itb
+  - bin/targets/mediatek/mt7622/*xiaomi_redmi-router-ax6s*initramfs-recovery.itb
 docs:
   - devices/ax6s/README.md
+  - devices/ax6s/docs/MIGRATION-AND-RECOVERY.md
   - docs/adding-a-device.md
 notes:
   - The image size follows the 0x7280000 ubi partition of the upstream device tree. The upstream profile defines no check-size rule, so the limit is checked by this repository instead.
