@@ -1,0 +1,131 @@
+name: WR30U 24.10 112M Full + U-Boot
+
+on:
+  workflow_dispatch:
+    inputs:
+      probe_defconfig:
+        description: >-
+          Run configuration probe only (stages 1-4: patch, feeds, make defconfig,
+          and package contract audit). No full firmware compilation.
+        type: boolean
+        default: false
+      build_uboot:
+        description: Also build WR30U multi-layout DHCP U-Boot (immortalwrt-112m)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wr30u-24.10-firmware
+  cancel-in-progress: false
+
+jobs:
+  probe-config:
+    if: ${{ inputs.probe_defconfig }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache-wr30u
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install configuration probe prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential bison flex gawk gettext git libncurses-dev libssl-dev python3 python3-distutils python3-setuptools rsync unzip zlib1g-dev file wget curl
+      - name: Run WR30U 24.10 full configuration probe
+        run: |
+          set -Eeuo pipefail
+          bash scripts/validate.sh
+          python3 -m unittest tests.structure.test_wr30u_24_descriptor tests.structure.test_wr30u_24_packages tests.structure.test_wr30u_24_port -v
+          bash common/scripts/build-firmware.sh \
+            --device wr30u \
+            --descriptor devices/wr30u/firmware-24.10.yml \
+            --source immortalwrt-24.10 --variant full \
+            --probe-defconfig \
+            --source-dir "$RUNNER_TEMP/wr30u-24.10-full/source" \
+            --feed-dir "$RUNNER_TEMP/wr30u-24.10-full/feeds" \
+            --artifact-dir "$GITHUB_WORKSPACE/wr30u-probe-full"
+      - name: Upload configuration probe evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wr30u-24.10-full-defconfig-probe
+          path: wr30u-probe-full/
+          if-no-files-found: warn
+          retention-days: 30
+
+  build-full:
+    if: ${{ !inputs.probe_defconfig }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache-wr30u
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Free runner disk space and install build tools
+        run: |
+          set -Eeuo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache
+          sudo docker image prune --all --force || true
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bc build-essential bison flex gawk gettext git libelf-dev libncurses-dev libssl-dev python3 python3-distutils python3-setuptools rsync swig unzip zlib1g-dev file wget curl patch time device-tree-compiler u-boot-tools
+          df -h
+          available_kb=$(df --output=avail -k "$RUNNER_TEMP" | tail -1)
+          test "$available_kb" -ge 41943040
+      - name: Restore shared source downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ${{ github.workspace }}/.wr30u-24.10-full/source/dl
+          key: wr30u-24.10-downloads-${{ hashFiles('devices/wr30u/firmware-24.10-lock.json') }}
+      - name: Compile and validate WR30U 24.10 Full firmware
+        run: |
+          set -Eeuo pipefail
+          bash scripts/validate.sh
+          python3 -m unittest tests.structure.test_wr30u_24_descriptor tests.structure.test_wr30u_24_images tests.structure.test_wr30u_24_packages tests.structure.test_wr30u_24_port -v
+          bash common/scripts/build-firmware.sh \
+            --device wr30u \
+            --descriptor devices/wr30u/firmware-24.10.yml \
+            --source immortalwrt-24.10 --variant full \
+            --source-dir "$GITHUB_WORKSPACE/.wr30u-24.10-full/source" \
+            --feed-dir "$RUNNER_TEMP/wr30u-24.10-full/feeds" \
+            --artifact-dir "$GITHUB_WORKSPACE/wr30u-build-full"
+      - name: Upload WR30U Full firmware artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wr30u-24.10-full-firmware-and-logs
+          path: wr30u-build-full/
+          if-no-files-found: warn
+          retention-days: 30
+
+  build-uboot:
+    if: ${{ !inputs.probe_defconfig && inputs.build_uboot }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install U-Boot build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential device-tree-compiler flex bison libssl-dev python3 gcc-aarch64-linux-gnu npm git curl
+      - name: Build WR30U multi-layout DHCP U-Boot
+        run: |
+          set -Eeuo pipefail
+          bash devices/wr30u/build/build-uboot.sh --lock devices/wr30u/uboot/uboot-source-lock.json --check-only
+          bash devices/wr30u/build/build-uboot.sh \
+            --lock devices/wr30u/uboot/uboot-source-lock.json \
+            --source-dir "$RUNNER_TEMP/wr30u-uboot-source" \
+            --artifact-dir "$GITHUB_WORKSPACE/wr30u-uboot-artifacts"
+      - name: Upload WR30U U-Boot artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wr30u-uboot-112m-artifacts
+          path: wr30u-uboot-artifacts/
+          if-no-files-found: warn
+          retention-days: 30
