@@ -1,0 +1,105 @@
+From: OpenWrt_2016 contributors
+Subject: [PATCH] mediatek: add independent NX30 Pro 112M NMBM profile
+
+Applies-to: immortalwrt/immortalwrt 2e13223aaa378a2cfcd01b9739aef6fa3cc645e1
+Reference: parkes-mimir/nx30pro-112m-build run 44666018945
+Reuses the official NMBM board nodes and 112M partition approach. Use a
+unique board identifier to retain metadata checks without accepting stock
+64M layouts. No bootloader partition or Factory data writes are introduced.
+The new board uses the upstream default nand upgrade path; runtime layout,
+NMBM geometry and real device behavior still require independent validation.
+
+diff --git a/target/linux/mediatek/dts/mt7981b-h3c-magic-nx30-pro-112m-nmbm.dts b/target/linux/mediatek/dts/mt7981b-h3c-magic-nx30-pro-112m-nmbm.dts
+new file mode 100644
+--- /dev/null
++++ b/target/linux/mediatek/dts/mt7981b-h3c-magic-nx30-pro-112m-nmbm.dts
+@@ -0,0 +1,21 @@
++// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
++/dts-v1/;
++#include "mt7981b-h3c-magic-nx30-pro-nmbm.dts"
++
++/ {
++	model = "H3C Magic NX30 Pro 112M (NMBM layout)";
++	compatible = "h3c,magic-nx30-pro-112m-nmbm", "mediatek,mt7981";
++};
++
++&ubi {
++	reg = <0x0580000 0x7000000>;
++};
++
++&spi_nand {
++	partitions {
++		/delete-node/ partition@4580000;
++		/delete-node/ partition@4b80000;
++		/delete-node/ partition@5180000;
++		/delete-node/ partition@5280000;
++	};
++};
+diff --git a/target/linux/mediatek/image/filogic.mk b/target/linux/mediatek/image/filogic.mk
+--- a/target/linux/mediatek/image/filogic.mk
++++ b/target/linux/mediatek/image/filogic.mk
+@@ -2537,3 +2537,27 @@
+   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+ endef
+ TARGET_DEVICES += zyxel_nwa50ax-pro
++
++# Independent 112 MiB NMBM layout; never advertise stock 64 MiB compatibility.
++define Device/h3c_magic-nx30-pro-112m-nmbm
++  DEVICE_VENDOR := H3C
++  DEVICE_MODEL := Magic NX30 Pro
++  DEVICE_VARIANT := (112M NMBM layout)
++  DEVICE_DTS := mt7981b-h3c-magic-nx30-pro-112m-nmbm
++  DEVICE_DTS_DIR := ../dts
++  DEVICE_PACKAGES := kmod-mt7915e kmod-mt7981-firmware mt7981-wo-firmware
++  SUPPORTED_DEVICES := h3c,magic-nx30-pro-112m-nmbm
++  UBINIZE_OPTS := -E 5
++  BLOCKSIZE := 128k
++  PAGESIZE := 2048
++  IMAGE_SIZE := 114688k
++  KERNEL_IN_UBI := 1
++  IMAGES += factory.bin
++  IMAGE/factory.bin := append-ubi | check-size $$$$(IMAGE_SIZE)
++  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
++  KERNEL = kernel-bin | lzma | \
++	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb
++  KERNEL_INITRAMFS = kernel-bin | lzma | \
++	fit lzma $$(KDIR)/image-$$(firstword $$(DEVICE_DTS)).dtb with-initrd
++endef
++TARGET_DEVICES += h3c_magic-nx30-pro-112m-nmbm
+diff --git a/target/linux/mediatek/filogic/base-files/etc/board.d/02_network b/target/linux/mediatek/filogic/base-files/etc/board.d/02_network
+--- a/target/linux/mediatek/filogic/base-files/etc/board.d/02_network
++++ b/target/linux/mediatek/filogic/base-files/etc/board.d/02_network
+@@ -13,6 +13,7 @@
+ 	cmcc,rax3000me|\
+ 	h3c,magic-nx30-pro|\
+ 	h3c,magic-nx30-pro-nmbm|\
++	h3c,magic-nx30-pro-112m-nmbm|\
+ 	imou,lc-hx3001|\
+ 	konka,komi-a31|\
+ 	netis,nx31|\
+@@ -189,6 +190,25 @@
+ 	bananapi,bpi-r4)
+ 		wan_mac=$(macaddr_add $(cat /sys/class/net/eth0/address) 1)
+ 		;;
++	h3c,magic-nx30-pro-112m-nmbm)
++		# The 112M layout no longer contains the OEM pdt_data_1 partition.
++		# Deployment values are never embedded in this image or written to Factory.
++		local candidate
++		for candidate in "$(cat /etc/nx30pro/wan-mac 2>/dev/null)" \
++			"$(mtd_get_mac_ascii Factory ethaddr 2>/dev/null)"; do
++			printf '%s\n' "$candidate" | grep -Eq '^([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}$' || continue
++			case "$candidate" in
++			00:00:00:00:00:00) continue ;;
++			?[02468aAcCeE]:*) wan_mac="$candidate"; break ;;
++			esac
++		done
++		if [ -n "$wan_mac" ]; then
++			lan_mac=$(macaddr_add "$wan_mac" 1)
++			label_mac=$wan_mac
++		else
++			logger -t nx30pro 'No valid provisioned WAN MAC; preserving driver addresses'
++		fi
++		;;
+ 	h3c,magic-nx30-pro|\
+ 	h3c,magic-nx30-pro-nmbm)
+ 		wan_mac=$(mtd_get_mac_ascii pdt_data_1 ethaddr)

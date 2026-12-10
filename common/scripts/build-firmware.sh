@@ -34,6 +34,8 @@ FEED_DIR=""
 ARTIFACT_DIR=""
 JOBS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)"
 CHECK_ONLY=0
+PROBE=0
+DESCRIPTOR_INPUT=""
 ALLOW_PLANNED=0
 
 usage() {
@@ -49,6 +51,8 @@ Usage: $0 --device ID --source SOURCE_ID --variant NAME
   --feed-dir DIR     the directory that holds the feed checkouts
   --artifact-dir DIR the directory that receives images, evidence and logs
   --jobs N           the parallelism of the download and the compile stage
+  --descriptor FILE  explicit candidate descriptor relative to this repository
+  --probe-defconfig  stop after feeds, defconfig and final configuration gates
   --check-only       resolve the target and print the build plan, build nothing
   --allow-planned    build a device that is not verified on hardware; the
                      result stays a candidate and is never released as stable
@@ -92,6 +96,15 @@ while (($#)); do
       JOBS="$2"
       shift 2
       ;;
+    --descriptor)
+      (($# >= 2)) || framework_die "--descriptor requires a value"
+      DESCRIPTOR_INPUT="$2"
+      shift 2
+      ;;
+    --probe-defconfig)
+      PROBE=1
+      shift
+      ;;
     --check-only)
       CHECK_ONLY=1
       shift
@@ -121,6 +134,10 @@ framework_require_command git
 framework_require_command "$PYTHON_BIN"
 
 DESCRIPTOR="$PROJECT_ROOT/devices/$DEVICE/device.yml"
+if [[ -n "$DESCRIPTOR_INPUT" ]]; then
+  DESCRIPTOR="$PROJECT_ROOT/$DESCRIPTOR_INPUT"
+fi
+export BUILD_PROBE="$PROBE"
 [[ -f "$DESCRIPTOR" ]] || framework_die "the device descriptor does not exist: $DESCRIPTOR"
 
 # Stage 1: the catalog gate. Everything the build needs is resolved here, so
@@ -145,11 +162,18 @@ root = os.environ["FRAMEWORK_ROOT"]
 yamlmin = load("yamlmin", os.path.join(root, "tools", "yamlmin.py"))
 source_catalog = load("source_catalog", os.path.join(root, "tools", "source_catalog.py"))
 device_catalog = load("device_catalog", os.path.join(root, "tools", "device_catalog.py"))
+device_inputs = load("device_inputs", os.path.join(root, "common", "scripts", "device_inputs.py"))
 
 descriptor_path, source_id, variant_id, allow_planned = sys.argv[1:5]
-device = device_catalog.load_device(pathlib.Path(descriptor_path), pathlib.Path(root))
+descriptor = pathlib.Path(descriptor_path).resolve()
+if not descriptor.is_relative_to(pathlib.Path(root).resolve()):
+    print("Error: descriptor escapes the repository", file=sys.stderr)
+    raise SystemExit(3)
+device = device_catalog.load_device(descriptor, pathlib.Path(root))
 
 errors = []
+if device.build.get("probe_only") and os.environ.get("BUILD_PROBE") != "1":
+    errors.append("this candidate descriptor permits configuration probes only")
 if not device.build_ready:
     errors.append(
         "the device is not ready to build: %s"
@@ -187,6 +211,12 @@ if errors:
 
 # The layer order of the merge: the selected package set, the common layers,
 # the distribution layers, the device layers and the variant layers.
+try:
+    inputs = device_inputs.resolve_inputs(pathlib.Path(root), device, source)
+except ValueError as error:
+    print(f"Error: {error}", file=sys.stderr)
+    raise SystemExit(3)
+
 index = json.loads(
     (pathlib.Path(root) / "manifests" / "sources.json").read_text(encoding="utf-8")
 )
@@ -213,13 +243,18 @@ config_layers.extend(variant.layers.get("config_layers", []))
 
 plan = {
     "device": device.id,
+    "probe_defconfig": os.environ.get("BUILD_PROBE") == "1",
+    "config_contract": device.build.get("config_contract", ""),
+    "image_contract": device.build.get("image_contract", ""),
+    "firmware_lock": device.build.get("firmware_lock", ""),
     "device_status": device.status,
     "display_name": device.display_name,
     "source": source.id,
     "repository": source.repository,
     "revision": source.revision,
     "kernel": source.kernel,
-    "feeds": [feed.as_dict() for feed in source.feeds],
+    "feeds": inputs["feeds"],
+    "input_digest": inputs["input_digest"],
     "variant": variant.id,
     "package_set": variant.package_set,
     "target": device.target,
@@ -377,6 +412,35 @@ if ((${#VERIFY_ARGS[@]} > 0)); then
     framework_die "the final configuration does not match the package fragments"
 fi
 
+# Explicit device contract: custom package sets need the same hard gates as
+# common package fragments. Never allow a probe to bypass final-config checks.
+CONTRACT="$(plan_value config_contract)"
+if [[ -n "$CONTRACT" ]]; then
+  LOCK_PATH="$(plan_value firmware_lock)"
+  "$PYTHON_BIN" "$PROJECT_ROOT/$CONTRACT" config --config "$SOURCE_DIR/.config" \
+    --lock "$PROJECT_ROOT/$LOCK_PATH" --variant "$VARIANT" \
+    > "$ARTIFACT_DIR/logs/device-config-audit.json" ||
+    framework_die "the device final configuration gate failed"
+fi
+
+while IFS= read -r overlay; do
+  [[ -n "$overlay" ]] || continue
+  [[ -d "$PROJECT_ROOT/$overlay" ]] || framework_die "overlay not found: $overlay"
+  mkdir -p "$SOURCE_DIR/files"
+  cp -a "$PROJECT_ROOT/$overlay/." "$SOURCE_DIR/files/"
+done < <(printf '%s' "$PLAN" | "$PYTHON_BIN" -c '
+import json, sys
+print("\n".join(json.load(sys.stdin)["overlay_layers"]))
+')
+
+if ((PROBE == 1)); then
+  mkdir -p "$ARTIFACT_DIR/probe"
+  cp "$SOURCE_DIR/.config" "$ARTIFACT_DIR/probe/final.config"
+  cp "$ARTIFACT_DIR/logs/build-plan.json" "$ARTIFACT_DIR/probe/source-inputs.json"
+  printf '{"status":"config-only-not-built","variant":"%s"}\n' "$VARIANT" > "$ARTIFACT_DIR/probe/report.json"
+  exit 0
+fi
+
 # Stage 5 and 6: the download and the compile.
 framework_log "downloading the sources"
 make download -j "$JOBS" > "$ARTIFACT_DIR/logs/download.log" 2>&1 ||
@@ -388,12 +452,40 @@ make -j "$JOBS" > "$ARTIFACT_DIR/logs/build.log" 2>&1 ||
 # Stage 7: the images.
 TARGET_DIR="$SOURCE_DIR/bin/targets/$TARGET/$SUBTARGET"
 [[ -d "$TARGET_DIR" ]] || framework_die "the target directory does not exist: $TARGET_DIR"
-find "$TARGET_DIR" -maxdepth 1 -type f \( -name '*.bin' -o -name '*.itb' -o -name '*.ubi' \) \
-  -exec cp {} "$ARTIFACT_DIR/images/" \;
+IMAGE_CONTRACT="$(plan_value image_contract)"
+if [[ -n "$IMAGE_CONTRACT" ]]; then
+  # Target/install also emits RAM BL2 helpers for other boards. They are not
+  # this device's firmware and must never enter a candidate download bundle.
+  for suffix in squashfs-factory.bin squashfs-sysupgrade.bin initramfs-kernel.bin; do
+    find "$TARGET_DIR" -maxdepth 1 -type f -name "*$PROFILE-$suffix" \
+      -exec cp {} "$ARTIFACT_DIR/images/" \;
+  done
+else
+  find "$TARGET_DIR" -maxdepth 1 -type f \( -name '*.bin' -o -name '*.itb' -o -name '*.ubi' \) \
+    -exec cp {} "$ARTIFACT_DIR/images/" \;
+fi
 framework_write_checksums "$ARTIFACT_DIR/images" "$ARTIFACT_DIR/images/SHA256SUMS"
-bash "$SCRIPT_DIR/verify-images.sh" --device "$DEVICE" --image-dir "$ARTIFACT_DIR/images" \
-  --report "$ARTIFACT_DIR/logs/image-audit.json" ||
-  framework_die "the images do not match the image contract"
+if [[ -n "$IMAGE_CONTRACT" ]]; then
+  "$PYTHON_BIN" "$PROJECT_ROOT/$IMAGE_CONTRACT" --image-dir "$ARTIFACT_DIR/images" \
+    --fwtool "$SOURCE_DIR/staging_dir/host/bin/fwtool" \
+    > "$ARTIFACT_DIR/logs/image-audit.json" ||
+    framework_die "the device image structure gate failed"
+  (cd "$ARTIFACT_DIR/images" && sha256sum -c SHA256SUMS) ||
+    framework_die "image checksum verification failed"
+else
+  bash "$SCRIPT_DIR/verify-images.sh" --device "$DEVICE" --image-dir "$ARTIFACT_DIR/images" \
+    --report "$ARTIFACT_DIR/logs/image-audit.json" ||
+    framework_die "the images do not match the image contract"
+fi
+
+cp "$SOURCE_DIR/.config" "$ARTIFACT_DIR/final.config"
+for info in config.buildinfo feeds.buildinfo version.buildinfo; do
+  [[ ! -f "$TARGET_DIR/$info" ]] || cp "$TARGET_DIR/$info" "$ARTIFACT_DIR/$info"
+done
+find "$TARGET_DIR" -maxdepth 1 -name '*.manifest' -exec cp {} "$ARTIFACT_DIR/" \;
+if [[ -n "$CONTRACT" ]]; then
+  cp "$PROJECT_ROOT/$(plan_value firmware_lock)" "$ARTIFACT_DIR/source.lock"
+fi
 
 # Stage 8: the report.
 "$PYTHON_BIN" - "$PLAN" "$ARTIFACT_DIR" <<'PYTHON'

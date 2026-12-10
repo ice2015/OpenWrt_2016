@@ -1,0 +1,59 @@
+{
+  "scope": "standalone-cpp-dtc-not-firmware-or-hardware-proof",
+  "official_revision": "2e13223aaa378a2cfcd01b9739aef6fa3cc645e1",
+  "kernel": "6.6.159",
+  "dtc": "1.7.0",
+  "dtb_sha256": "678a124e639637b5d93c200896ba507df9c246b98f4cf1b030100e58497b8d5c",
+  "partition_address_space": "nmbm-logical",
+  "partitions": [
+    {
+      "label": "BL2",
+      "offset": 0,
+      "size": 1048576
+    },
+    {
+      "label": "u-boot-env",
+      "offset": 1048576,
+      "size": 524288
+    },
+    {
+      "label": "Factory",
+      "offset": 1572864,
+      "size": 2097152
+    },
+    {
+      "label": "FIP",
+      "offset": 3670016,
+      "size": 2097152
+    },
+    {
+      "label": "ubi",
+      "offset": 5767168,
+      "size": 117440512
+    }
+  ],
+  "cpp_exit": 0,
+  "dtc_exit": 0,
+  "dtc_warning_classes": [
+    "avoid_unnecessary_addr_size",
+    "unique_unit_address",
+    "unit_address_vs_reg"
+  ],
+  "header_sources": [
+    "dt-bindings/interrupt-controller/irq.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/interrupt-controller/irq.h",
+    "dt-bindings/interrupt-controller/arm-gic.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/interrupt-controller/arm-gic.h",
+    "dt-bindings/phy/phy.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/phy/phy.h",
+    "dt-bindings/clock/mediatek,mt7981-clk.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/clock/mediatek,mt7981-clk.h",
+    "dt-bindings/reset/mt7986-resets.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/reset/mt7986-resets.h",
+    "dt-bindings/pinctrl/mt65xx.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/pinctrl/mt65xx.h",
+    "dt-bindings/leds/common.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/leds/common.h",
+    "dt-bindings/input/linux-event-codes.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/input/linux-event-codes.h",
+    "dt-bindings/gpio/gpio.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/gpio/gpio.h",
+    "dt-bindings/mux/mux.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/mux/mux.h",
+    "dt-bindings/input/input.h https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/dt-bindings/input/input.h",
+    "Resolved kernel symlink dt-bindings/input/linux-event-codes.h -> https://raw.githubusercontent.com/gregkh/linux/v6.6.159/include/uapi/linux/input-event-codes.h"
+  ],
+  "stock_dtc_exit": 0,
+  "warning_counts_equal_stock": true,
+  "warning_count": 4
+}

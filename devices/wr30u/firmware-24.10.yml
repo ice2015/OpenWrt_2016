@@ -1,0 +1,78 @@
+schema_version: 1
+id: wr30u
+display_name: Xiaomi Mi Router WR30U 24.10 112M NMBM candidate
+soc: MT7981B
+status: candidate
+target: mediatek
+subtarget: filogic
+profile: xiaomi_mi-router-wr30u-112m-nmbm
+source: immortalwrt-24.10
+layers:
+  config_layers:
+    - devices/wr30u/profiles/device.config
+  feed_layers: []
+  patch_layers:
+    - devices/wr30u/patches/24.10
+  overlay_layers: []
+variants:
+  - id: full
+    package_set: custom
+    status: candidate
+    layers:
+      config_layers:
+        - devices/wr30u/profiles/base.config
+        - devices/wr30u/profiles/full.config
+uboot:
+  mode: built
+  lock: devices/wr30u/uboot/uboot-source-lock.json
+  script: devices/wr30u/build/build-uboot.sh
+partition_contract:
+  address_space: nmbm-logical
+  unit: bytes
+  complete: true
+  partitions:
+    - label: bl2
+      offset: 0
+      size: 1048576
+    - label: Nvram
+      offset: 1048576
+      size: 262144
+    - label: Bdata
+      offset: 1310720
+      size: 262144
+    - label: factory
+      offset: 1572864
+      size: 2097152
+    - label: fip
+      offset: 3670016
+      size: 2097152
+    - label: crash
+      offset: 5767168
+      size: 262144
+    - label: crash_log
+      offset: 6029312
+      size: 262144
+    - label: ubi
+      offset: 6291456
+      size: 117440512
+    - label: KF
+      offset: 123731968
+      size: 262144
+image:
+  image_size_kib: 114688
+  roles:
+    - id: factory
+      suffix: factory.bin
+    - id: sysupgrade
+      suffix: sysupgrade.bin
+build:
+  driver: generic
+  ready: true
+  probe_only: false
+  firmware_lock: devices/wr30u/firmware-24.10-lock.json
+  config_contract: devices/wr30u/build/firmware_contract.py
+  image_contract: devices/wr30u/build/image_contract.py
+artifact_patterns:
+  - bin/targets/mediatek/filogic/*xiaomi_mi-router-wr30u-112m-nmbm-*
+docs:
+  - devices/wr30u/README.md
