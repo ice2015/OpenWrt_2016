@@ -25,9 +25,16 @@
 
 构建产物角色与大小上限：
 
-- `sysupgrade`（`*sysupgrade.itb`）：上限 `117248 KiB`
+- `sysupgrade`（`*squashfs-sysupgrade.itb`）：上限 `117248 KiB`
 - `factory`（`*factory.bin`，前置 `512 KiB` `ubi-loader`）：上限 `117760 KiB`
 - `ubi-loader`（`*ubi-loader.itb`，ImmortalWrt 25.12 树内 `uboot-mediatek` 构建）：上限 `512 KiB`
+- `initramfs-recovery`（`*initramfs-recovery.itb`，TFTP 恢复 / 布局迁移内存启动镜像）：上限 `117248 KiB`
+
+设备层附加配置（[`devices/ax6s/config.config`](config.config)）：
+
+- 在公共 `full` 软件包集合（HomeProxy + sing-box、WireGuard、Tailscale + `luci-app-tailscale-community`、FRPC、DDNS Cloudflare、SQM、Argon 等）基础上，额外启用 `smartdns` / `luci-app-smartdns`（含中文翻译）与 `CONFIG_TARGET_ROOTFS_INITRAMFS=y`。
+
+迁移、第三方 U-Boot 兼容性、升级与 TFTP 恢复说明见：[`devices/ax6s/docs/MIGRATION-AND-RECOVERY.md`](docs/MIGRATION-AND-RECOVERY.md)。
 
 ## 构建方式
 

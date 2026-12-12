@@ -268,8 +268,11 @@ class VerificationScriptTests(unittest.TestCase):
             images = Path(directory)
             images.joinpath("ax6s-ubi-loader.itb").write_bytes(b"u")
             images.joinpath("ax6s-factory.bin").write_bytes(b"f")
+            images.joinpath("ax6s-initramfs-recovery.itb").write_bytes(b"r")
             images.joinpath("SHA256SUMS").write_text(
-                "0" * 64 + "  ax6s-ubi-loader.itb\n" + "0" * 64 + "  ax6s-factory.bin\n",
+                "0" * 64 + "  ax6s-ubi-loader.itb\n"
+                + "0" * 64 + "  ax6s-factory.bin\n"
+                + "0" * 64 + "  ax6s-initramfs-recovery.itb\n",
                 encoding="utf-8",
             )
 
@@ -285,8 +288,11 @@ class VerificationScriptTests(unittest.TestCase):
             images = Path(directory)
             images.joinpath("ax6s-sysupgrade.itb").write_bytes(b"s")
             images.joinpath("ax6s-factory.bin").write_bytes(b"f")
+            images.joinpath("ax6s-initramfs-recovery.itb").write_bytes(b"r")
             images.joinpath("SHA256SUMS").write_text(
-                "0" * 64 + "  ax6s-sysupgrade.itb\n" + "0" * 64 + "  ax6s-factory.bin\n",
+                "0" * 64 + "  ax6s-sysupgrade.itb\n"
+                + "0" * 64 + "  ax6s-factory.bin\n"
+                + "0" * 64 + "  ax6s-initramfs-recovery.itb\n",
                 encoding="utf-8",
             )
 
@@ -300,6 +306,7 @@ class VerificationScriptTests(unittest.TestCase):
             images.joinpath("SHA256SUMS").write_text(
                 "0" * 64 + "  ax6s-sysupgrade.itb\n"
                 + "0" * 64 + "  ax6s-factory.bin\n"
+                + "0" * 64 + "  ax6s-initramfs-recovery.itb\n"
                 + "0" * 64 + "  ax6s-ubi-loader.itb\n",
                 encoding="utf-8",
             )
@@ -315,6 +322,26 @@ class VerificationScriptTests(unittest.TestCase):
                 "verify-images.sh", "--device", "ax6s", "--image-dir", str(images)
             )
             self.assertEqual(0, valid.returncode, valid.stdout + valid.stderr)
+
+    def test_image_verification_requires_initramfs_recovery_itb_for_ax6s(self):
+        with tempfile.TemporaryDirectory() as directory:
+            images = Path(directory)
+            images.joinpath("ax6s-sysupgrade.itb").write_bytes(b"s")
+            images.joinpath("ax6s-factory.bin").write_bytes(b"f")
+            images.joinpath("ax6s-ubi-loader.itb").write_bytes(b"u")
+            images.joinpath("SHA256SUMS").write_text(
+                "0" * 64 + "  ax6s-sysupgrade.itb\n"
+                + "0" * 64 + "  ax6s-factory.bin\n"
+                + "0" * 64 + "  ax6s-ubi-loader.itb\n",
+                encoding="utf-8",
+            )
+
+            result = self.run_script(
+                "verify-images.sh", "--device", "ax6s", "--image-dir", str(images)
+            )
+
+        self.assertEqual(1, result.returncode)
+        self.assertIn("initramfs-recovery", result.stderr)
 
     def test_image_verification_requires_sysupgrade_itb_for_wr30u(self):
         with tempfile.TemporaryDirectory() as directory:
